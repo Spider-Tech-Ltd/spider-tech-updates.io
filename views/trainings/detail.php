@@ -138,37 +138,43 @@
                         <?php if (!empty($training['training_details'])): ?>
                             <?php
                             $rawDetails = stripslashes($training['training_details']);
+                            $isOnlineOverview = !empty($training['is_online_course']) || !empty($curriculum_modules);
 
-                            $detailsBoxHtml = '<div class="program-details-minimal">
-                                <h4 class="details-heading">Program Details</h4>
-                                <div class="program-details-table-wrap">
-                                    <table class="program-details-table">
-                                        <tbody>
-                                            <tr>
-                                                <td class="detail-key">Date:</td>
-                                                <td class="detail-val">' . htmlspecialchars($scheduleDetails) . '</td>
-                                                <td class="detail-key">Duration:</td>
-                                                <td class="detail-val">' . htmlspecialchars($durationText) . '</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="detail-key">Days:</td>
-                                                <td class="detail-val">Mondays – Fridays</td>
-                                                <td class="detail-key">Time:</td>
-                                                <td class="detail-val">' . $sessionTime . ' daily</td>
-                                            </tr>
-                                            <tr>
-                                                <td class="detail-key">Location:</td>
-                                                <td class="detail-val" colspan="3">Flat 3, Abinsa House, Zaria road, Kano</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>';
-
-                            if (preg_match('/<p><strong>Programm?e Details:<\/strong><\/p>\s*<ul>.*?<\/ul>/si', $rawDetails)) {
-                                $processedDetails = preg_replace('/<p><strong>Programm?e Details:<\/strong><\/p>\s*<ul>.*?<\/ul>/si', $detailsBoxHtml, $rawDetails);
+                            if ($isOnlineOverview) {
+                                // Online courses display structured syllabus & metadata cleanly without the legacy physical classroom table
+                                $processedDetails = preg_replace('/<p><strong>Programm?e Details:<\/strong><\/p>\s*<ul>.*?<\/ul>/si', '', $rawDetails);
                             } else {
-                                $processedDetails = $rawDetails . "\n" . $detailsBoxHtml;
+                                $detailsBoxHtml = '<div class="program-details-minimal">
+                                    <h4 class="details-heading">Program Details</h4>
+                                    <div class="program-details-table-wrap">
+                                        <table class="program-details-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="detail-key">Date:</td>
+                                                    <td class="detail-val">' . htmlspecialchars($scheduleDetails) . '</td>
+                                                    <td class="detail-key">Duration:</td>
+                                                    <td class="detail-val">' . htmlspecialchars($durationText) . '</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="detail-key">Days:</td>
+                                                    <td class="detail-val">Mondays – Fridays</td>
+                                                    <td class="detail-key">Time:</td>
+                                                    <td class="detail-val">' . $sessionTime . ' daily</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="detail-key">Location:</td>
+                                                    <td class="detail-val" colspan="3">Flat 3, Abinsa House, Zaria road, Kano</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>';
+
+                                if (preg_match('/<p><strong>Programm?e Details:<\/strong><\/p>\s*<ul>.*?<\/ul>/si', $rawDetails)) {
+                                    $processedDetails = preg_replace('/<p><strong>Programm?e Details:<\/strong><\/p>\s*<ul>.*?<\/ul>/si', $detailsBoxHtml, $rawDetails);
+                                } else {
+                                    $processedDetails = $rawDetails . "\n" . $detailsBoxHtml;
+                                }
                             }
                             ?>
                             <div class="training-rich-content rich-text-content">
@@ -192,9 +198,9 @@
                             <?php endforeach; ?>
                         </ul>
                         <?php if (!empty($training['prerequisites'])): ?>
-                            <div class="mt-3 pt-3 border-top">
-                                <strong class="d-block mb-1" style="font-size:0.88rem; color:#0f172a;">Prerequisites</strong>
-                                <p class="mb-0 text-muted" style="font-size:0.88rem;"><?= htmlspecialchars((string)$training['prerequisites']) ?></p>
+                            <div class="lms-prereq-strip">
+                                <strong>Prerequisites:</strong>
+                                <span><?= htmlspecialchars((string)$training['prerequisites']) ?></span>
                             </div>
                         <?php endif; ?>
                     </div>
@@ -263,8 +269,8 @@
                                             <?php endif; ?>
                                         </div>
                                     </div>
-                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                        <span class="text-muted" style="font-size:0.78rem;"><?= (int)($les['duration_minutes'] ?? 15) ?> min</span>
+                                    <div class="lms-lesson-right">
+                                        <span class="lms-lesson-duration"><?= (int)($les['duration_minutes'] ?? 15) ?> min</span>
                                         <?php if ($hasActiveEnrollment && $lessonHref !== null): ?>
                                             <a href="<?= htmlspecialchars($lessonHref) ?>" class="lms-preview-badge">Open</a>
                                         <?php elseif ($canPreview && $lessonHref !== null): ?>

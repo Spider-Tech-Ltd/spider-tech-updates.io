@@ -46,9 +46,9 @@
 <section class="lms-portal-section lms-learning-workspace">
     <div class="container">
         <?php if (!empty($is_preview_mode)): ?>
-            <div class="lms-alert lms-alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-0">
+            <div class="lms-alert lms-alert-info lms-preview-banner">
                 <span><strong>Free Preview Mode:</strong> Enroll in this course to unlock all modules, quizzes, progress tracking, and your completion certificate.</span>
-                <a href="<?= BASE_URL ?>/trainings/<?= rawurlencode($courseSlug) ?>" class="lms-btn-primary" style="padding:7px 14px; font-size:0.82rem;">Enroll Now</a>
+                <a href="<?= BASE_URL ?>/trainings/<?= rawurlencode($courseSlug) ?>" class="lms-btn-primary" style="padding:7px 16px; font-size:0.82rem;">Enroll Now</a>
             </div>
         <?php endif; ?>
 
@@ -212,7 +212,7 @@
                     <?php endif; ?>
 
                     <!-- Previous & Next Lesson Navigation -->
-                    <nav class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-5 pt-4 border-top" aria-label="Lesson pagination">
+                    <nav class="lms-lesson-pagination" aria-label="Lesson pagination">
                         <?php if (!empty($prev_lesson) && (!empty($has_access) || !empty($prev_lesson['is_preview']))): ?>
                             <a href="<?= BASE_URL ?>/student/course/<?= rawurlencode($courseSlug) ?>/lesson/<?= rawurlencode((string)$prev_lesson['slug']) ?>" class="lms-btn-outline">
                                 <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
