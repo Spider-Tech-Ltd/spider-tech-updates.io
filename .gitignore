@@ -41,6 +41,10 @@ vendor/
 # Dynamic Storage & User Uploads
 storage/receipts/*
 !storage/receipts/.gitkeep
+storage/course_resources/*
+!storage/course_resources/.gitkeep
+storage/ratelimit/*
+!storage/ratelimit/.gitkeep
 uploads/forum/*
 !uploads/forum/.gitkeep
 images/registrations/*

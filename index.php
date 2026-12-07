@@ -1,6 +1,7 @@
 <?php
-session_start();
 require_once "config/config.php";
+require_once "utils/Security.php";
+Security::initSession();
 require_once "config/database.php";
 require_once "utils/Router.php";
 require_once "utils/CSRF.php";
@@ -30,6 +31,22 @@ $routes = [
     'trainings/payment/callback' => ['TrainingController', 'paymentCallback'],
     'trainings/payment/webhook' => ['TrainingController', 'paymentWebhook'],
     'trainings/invoice' => ['TrainingController', 'viewInvoice'],
+    'trainings/{slug}' => ['TrainingController', 'detailBySlug'],
+
+    // Learner Portal & Online Learning Platform Routes
+    'student/login' => ['StudentController', 'login'],
+    'student/register' => ['StudentController', 'register'],
+    'student/logout' => ['StudentController', 'logout'],
+    'student/enroll' => ['StudentController', 'enroll'],
+    'student/dashboard' => ['StudentController', 'dashboard'],
+    'student/course/{slug}' => ['StudentController', 'course'],
+    'student/course/{slug}/lesson/{lessonSlug}' => ['StudentController', 'lesson'],
+    'student/lesson/complete' => ['StudentController', 'completeLesson'],
+    'student/lesson/activity' => ['StudentController', 'saveActivity'],
+    'student/assessment/{id}' => ['StudentController', 'assessment'],
+    'student/assessment/{id}/submit' => ['StudentController', 'submitAssessment'],
+    'student/resource/{id}' => ['StudentController', 'resource'],
+    'student/certificate/{code}' => ['StudentController', 'certificate'],
     'services' => ['ServiceController', 'index'],
     'services/detail' => ['ServiceController', 'detail'],
     'projects' => ['ProjectController', 'index'],
@@ -124,6 +141,28 @@ $routes = [
     'admin/faq/edit/{id}' => ['AdminController', 'editFAQ'],
     'admin/testimonials/add' => ['AdminController', 'addTestimonial'],
     'admin/testimonials/edit/{id}' => ['AdminController', 'editTestimonial'],
+
+    // Admin Online Learning Platform (LMS) Routes
+    'admin/lms/courses' => ['AdminLmsController', 'courses'],
+    'admin/lms/course/save' => ['AdminLmsController', 'saveCourse'],
+    'admin/lms/course/status' => ['AdminLmsController', 'setCourseStatus'],
+    'admin/lms/course/{id}/curriculum' => ['AdminLmsController', 'curriculum'],
+    'admin/lms/course/{id}/assessments' => ['AdminLmsController', 'assessments'],
+    'admin/lms/module/save' => ['AdminLmsController', 'saveModule'],
+    'admin/lms/module/reorder' => ['AdminLmsController', 'reorderModules'],
+    'admin/lms/module/delete' => ['AdminLmsController', 'deleteModule'],
+    'admin/lms/lesson/save' => ['AdminLmsController', 'saveLesson'],
+    'admin/lms/lesson/reorder' => ['AdminLmsController', 'reorderLessons'],
+    'admin/lms/lesson/delete' => ['AdminLmsController', 'deleteLesson'],
+    'admin/lms/resource/save' => ['AdminLmsController', 'saveResource'],
+    'admin/lms/resource/delete' => ['AdminLmsController', 'deleteResource'],
+    'admin/lms/assessment/save' => ['AdminLmsController', 'saveAssessment'],
+    'admin/lms/assessment/delete' => ['AdminLmsController', 'deleteAssessment'],
+    'admin/lms/question/save' => ['AdminLmsController', 'saveQuestion'],
+    'admin/lms/question/delete' => ['AdminLmsController', 'deleteQuestion'],
+    'admin/lms/enrollments' => ['AdminLmsController', 'enrollments'],
+    'admin/lms/enrollment/status' => ['AdminLmsController', 'updateEnrollmentStatus'],
+    'admin/lms/audit-logs' => ['AdminLmsController', 'auditLogs'],
 ];
 
 foreach ($routes as $path => $route) {

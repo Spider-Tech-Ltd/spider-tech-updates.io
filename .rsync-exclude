@@ -38,6 +38,8 @@ config/db_config.php
 
 # Server-side Persistent & Upload Directories (DO NOT OVERWRITE/DELETE)
 storage/receipts/*
+storage/course_resources/*
+storage/ratelimit/*
 uploads/forum/*
 images/registrations/*
 images/pictures/*

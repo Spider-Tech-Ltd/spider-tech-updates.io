@@ -164,6 +164,17 @@
         <div class="topbar-right-group">
           <!-- Topbar Quick Links (Forum & FAQ with Redirect Icon) -->
           <nav class="topbar-nav" aria-label="Quick links">
+            <?php if (!empty($_SESSION['member_id'])): ?>
+              <a href="<?= BASE_URL ?>/student/dashboard" class="topbar-nav-item<?= navActive('student', $navSegment) ?>" aria-label="My Learning Dashboard">
+                <span class="material-symbols-outlined topbar-nav-icon" aria-hidden="true">school</span>
+                <span>My Learning</span>
+              </a>
+            <?php else: ?>
+              <a href="<?= BASE_URL ?>/student/login" class="topbar-nav-item<?= navActive('student', $navSegment) ?>" aria-label="Student Portal">
+                <span class="material-symbols-outlined topbar-nav-icon" aria-hidden="true">school</span>
+                <span>Student Portal</span>
+              </a>
+            <?php endif; ?>
             <a href="<?= BASE_URL ?>/forum" class="topbar-nav-item<?= navActive('forum', $navSegment) ?>" aria-label="Community Forum">
               <span class="material-symbols-outlined topbar-nav-icon" aria-hidden="true">forum</span>
               <span>Forum</span>
@@ -265,6 +276,10 @@
               <div class="drawer-divider"></div>
 
               <span class="drawer-group-label">Community & Support</span>
+              <a href="<?= BASE_URL ?>/<?= !empty($_SESSION['member_id']) ? 'student/dashboard' : 'student/login' ?>" class="drawer-link<?= navActive('student', $navSegment) ?>">
+                <span class="material-symbols-outlined drawer-link-icon" aria-hidden="true">school</span>
+                <span><?= !empty($_SESSION['member_id']) ? 'My Learning' : 'Student Portal' ?></span>
+              </a>
               <a href="<?= BASE_URL ?>/forum"     class="drawer-link<?= navActive('forum',     $navSegment) ?>">
                 <span class="material-symbols-outlined drawer-link-icon" aria-hidden="true">forum</span>
                 <span>Forum</span>

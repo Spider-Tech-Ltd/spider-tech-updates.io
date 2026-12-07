@@ -4,6 +4,9 @@ RewriteEngine On
 # 1. Block direct execution of scripts in upload / storage / images folders
 RewriteRule ^(uploads|storage|images)/.*\.(php[0-9]?|phtml|phps|cgi|pl|py|sh)$ - [F,NC,L]
 
+# 1b. Block direct HTTP access to protected LMS resources and rate-limit state
+RewriteRule ^storage/(course_resources|ratelimit)(/.*)?$ - [F,NC,L]
+
 # 2. Ensure existing CSS, JS, and Images are served directly
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

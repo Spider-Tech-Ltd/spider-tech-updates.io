@@ -74,6 +74,26 @@ function isAdminActive($path, $current) {
             <span class="nav-text">Applications</span>
         </a>
 
+        <div class="nav-label">Learning Platform</div>
+        <a href="<?= BASE_URL ?>/admin/lms/courses" class="nav-item <?= isAdminActive('admin/lms/course', $currentUrl) ?>">
+            <span class="nav-icon-wrap">
+                <span class="material-symbols-outlined">menu_book</span>
+            </span>
+            <span class="nav-text">Online Courses</span>
+        </a>
+        <a href="<?= BASE_URL ?>/admin/lms/enrollments" class="nav-item <?= isAdminActive('admin/lms/enrollments', $currentUrl) ?>">
+            <span class="nav-icon-wrap">
+                <span class="material-symbols-outlined">workspace_premium</span>
+            </span>
+            <span class="nav-text">Enrollments</span>
+        </a>
+        <a href="<?= BASE_URL ?>/admin/lms/audit-logs" class="nav-item <?= isAdminActive('admin/lms/audit-logs', $currentUrl) ?>">
+            <span class="nav-icon-wrap">
+                <span class="material-symbols-outlined">history</span>
+            </span>
+            <span class="nav-text">Audit Logs</span>
+        </a>
+
         <div class="nav-label">Community</div>
         <a href="<?= BASE_URL ?>/admin/members" class="nav-item <?= isAdminActive('admin/members', $currentUrl) ?>">
             <span class="nav-icon-wrap">

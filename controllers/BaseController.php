@@ -25,7 +25,7 @@ class BaseController {
     private function checkSuspension() {
         $currentUrl = $_GET['url'] ?? '';
         // Whitelist routes that suspended or terms-pending users MUST be able to access
-        $whitelist = ['forum/suspended', 'forum/logout', 'forum/request-review', 'forum/terms', 'forum/terms/accept'];
+        $whitelist = ['forum/suspended', 'forum/logout', 'forum/request-review', 'forum/terms', 'forum/terms/accept', 'student/logout'];
         if (in_array($currentUrl, $whitelist) || strpos($currentUrl, 'admin/') === 0) {
             return;
         }

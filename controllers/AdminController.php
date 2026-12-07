@@ -13,6 +13,7 @@ class AdminController extends AdminBaseController {
             $adminModel = new AdminModel();
             $admin = $adminModel->authenticate($username, $password);
             if ($admin) {
+                Security::regenerateSession();
                 $_SESSION['admin_id'] = $admin['admin_id'];
                 $_SESSION['admin_name'] = $admin['admin_name'];
                 $_SESSION['admin_privilege'] = $admin['privilege'];

@@ -30,6 +30,7 @@ class AuthController extends BaseController
                     if ($member['is_verified'] == 0) {
                         $error = "Please verify your email address before signing in.";
                     } else {
+                        Security::regenerateSession();
                         $_SESSION['member_id'] = $member['id'];
                         $_SESSION['member_uuid'] = $member['uuid'];
                         $_SESSION['member_name'] = $member['name'] ?? $member['username'];

@@ -1,4 +1,5 @@
 <link rel="stylesheet" href="<?= BASE_URL ?>/css/trainings.css?v=<?= file_exists(ROOT_PATH . '/css/trainings.css') ? filemtime(ROOT_PATH . '/css/trainings.css') : 1 ?>" />
+<link rel="stylesheet" href="<?= BASE_URL ?>/css/lms.css?v=<?= file_exists(ROOT_PATH . '/css/lms.css') ? filemtime(ROOT_PATH . '/css/lms.css') : 1 ?>" />
 
 <!-- ====== Page Header ====== -->
 <section class="page-header">
@@ -63,10 +64,60 @@ if (!function_exists('truncateTrainingDescWordAware')) {
             </div>
         </div>
 
+        <!-- Course Catalogue Filter & Learner Portal Toolbar -->
+        <?php
+            $activeMode  = $filters['mode'] ?? 'all';
+            $activeLevel = $filters['level'] ?? 'all';
+            $activeQuery = $filters['q'] ?? '';
+        ?>
+        <div class="lms-catalogue-toolbar">
+            <div class="lms-filter-tabs" role="tablist" aria-label="Course format filter">
+                <a href="<?= BASE_URL ?>/trainings<?= $activeLevel !== 'all' ? '?level=' . urlencode($activeLevel) : '' ?>" class="lms-filter-pill <?= $activeMode === 'all' ? 'active' : '' ?>">All Programs</a>
+                <a href="<?= BASE_URL ?>/trainings?mode=online<?= $activeLevel !== 'all' ? '&level=' . urlencode($activeLevel) : '' ?>" class="lms-filter-pill <?= $activeMode === 'online' ? 'active' : '' ?>">Online Courses</a>
+                <a href="<?= BASE_URL ?>/trainings?mode=cohort<?= $activeLevel !== 'all' ? '&level=' . urlencode($activeLevel) : '' ?>" class="lms-filter-pill <?= $activeMode === 'cohort' ? 'active' : '' ?>">Cohort Workshops</a>
+            </div>
+
+            <form method="GET" action="<?= BASE_URL ?>/trainings" class="lms-search-group m-0">
+                <?php if ($activeMode !== 'all'): ?>
+                    <input type="hidden" name="mode" value="<?= htmlspecialchars($activeMode) ?>">
+                <?php endif; ?>
+                <select name="level" class="lms-select-input" aria-label="Filter by skill level" onchange="this.form.submit()">
+                    <option value="all" <?= $activeLevel === 'all' ? 'selected' : '' ?>>All Skill Levels</option>
+                    <option value="Beginner" <?= $activeLevel === 'Beginner' ? 'selected' : '' ?>>Beginner</option>
+                    <option value="Intermediate" <?= $activeLevel === 'Intermediate' ? 'selected' : '' ?>>Intermediate</option>
+                    <option value="Advanced" <?= $activeLevel === 'Advanced' ? 'selected' : '' ?>>Advanced</option>
+                </select>
+                <input type="search" name="q" value="<?= htmlspecialchars($activeQuery) ?>" class="lms-search-input" placeholder="Search courses..." aria-label="Search courses">
+                <button type="submit" class="lms-btn-dark" style="padding: 8px 14px;">Filter</button>
+                <?php if (!empty($is_learner_logged_in)): ?>
+                    <a href="<?= BASE_URL ?>/student/dashboard" class="lms-btn-primary" style="padding: 8px 16px;">
+                        <span class="material-symbols-outlined" style="font-size:17px;">school</span>
+                        <span>My Learning</span>
+                    </a>
+                <?php else: ?>
+                    <a href="<?= BASE_URL ?>/student/login" class="lms-btn-outline" style="padding: 8px 14px;">
+                        <span class="material-symbols-outlined" style="font-size:17px;">login</span>
+                        <span>Student Sign In</span>
+                    </a>
+                <?php endif; ?>
+            </form>
+        </div>
+
         <div class="row g-4">
             <?php if (!empty($trainings)): ?>
                 <?php foreach ($trainings as $index => $training):
                     $isFeatured = ($index === 0);
+                    $isOnlineCourse = !empty($training['is_online_course']);
+                    $courseSlug = trim((string)($training['slug'] ?? ''));
+                    $detailUrl = $courseSlug !== ''
+                        ? BASE_URL . '/trainings/' . rawurlencode($courseSlug)
+                        : BASE_URL . '/trainings/detail?id=' . (int)$training['id'];
+                    $skillLevel = trim((string)($training['skill_level'] ?? 'Beginner'));
+                    $durationLabel = trim((string)($training['duration_label'] ?? ''));
+                    $moduleCount = (int)($training['module_count'] ?? 0);
+                    $lessonCount = (int)($training['lesson_count'] ?? 0);
+                    $learnerEnrollment = $training['learner_enrollment'] ?? null;
+
                     $rawImg = trim($training['image_url'] ?? $training['training_image'] ?? '');
                     $imageSrc = $rawImg !== '' ? resolvePath($rawImg) : '';
                     $hasImg = ($rawImg !== '');
@@ -87,7 +138,6 @@ if (!function_exists('truncateTrainingDescWordAware')) {
                             $feeBadgeText = format_naira($feeKobo);
                             $feeBadgeClass = 'paid';
                         } else {
-                            // Misconfigured fee: log warning, hide badge, do NOT show Free
                             error_log(sprintf(
                                 "[TRAINING PAYMENT MISCONFIG] Training ID %d ('%s') has payments_enabled=1 but resolved fee is %d kobo.",
                                 $training['id'],
@@ -110,7 +160,7 @@ if (!function_exists('truncateTrainingDescWordAware')) {
                 <div class="col-lg-4 col-md-6 mb-4 d-flex">
                     <div class="research-card">
                         <div class="card-img-wrap">
-                            <span class="card-category"><?= $isFeatured ? 'Featured Program' : 'Certification Track' ?></span>
+                            <span class="card-category"><?= $isOnlineCourse ? htmlspecialchars($skillLevel . ' · Online') : ($isFeatured ? 'Featured Program' : 'Certification Track') ?></span>
                             <?php if ($feeBadgeText !== null): ?>
                                 <span class="card-fee-badge <?= $feeBadgeClass ?>" aria-label="Fee: <?= htmlspecialchars($feeBadgeText) ?>">
                                     <?= htmlspecialchars($feeBadgeText) ?>
@@ -129,34 +179,55 @@ if (!function_exists('truncateTrainingDescWordAware')) {
                                     <path d="M32 20L16 28L32 36L48 28L32 20Z" stroke="#f48221" stroke-width="2.5" stroke-linejoin="round"/>
                                     <path d="M22 31V40C22 42.5 26.5 45 32 45C37.5 45 42 42.5 42 40V31" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
                                 </svg>
-                                <span class="fallback-label">Training Track</span>
+                                <span class="fallback-label"><?= $isOnlineCourse ? 'Online Course' : 'Training Track' ?></span>
                             </div>
                         </div>
                         <div class="card-body-content">
                             <div class="card-cohort-wrap mb-2">
-                                <span class="card-cohort-badge <?= htmlspecialchars($statusBadge['status_class']) ?>">
-                                    <span class="<?= htmlspecialchars($statusBadge['dot_class']) ?>"></span>
-                                    <span><?= htmlspecialchars($statusBadge['badge_text']) ?></span>
-                                </span>
+                                <?php if (!empty($learnerEnrollment)): ?>
+                                    <span class="card-cohort-badge open" style="background: rgba(5,150,105,0.1); color:#047857; border-color: rgba(5,150,105,0.28);">
+                                        <span class="material-symbols-outlined" style="font-size:14px;">check_circle</span>
+                                        <span>Enrolled · <?= (int)($learnerEnrollment['progress_percent'] ?? 0) ?>% Complete</span>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="card-cohort-badge <?= htmlspecialchars($statusBadge['status_class']) ?>">
+                                        <span class="<?= htmlspecialchars($statusBadge['dot_class']) ?>"></span>
+                                        <span><?= htmlspecialchars($statusBadge['badge_text']) ?></span>
+                                    </span>
+                                <?php endif; ?>
                             </div>
-                            <a href="<?= BASE_URL ?>/trainings/detail?id=<?= (int) $training['id']; ?>" class="card-title-link">
+                            <a href="<?= htmlspecialchars($detailUrl) ?>" class="card-title-link">
                                 <h3><?= htmlspecialchars($tName) ?></h3>
                             </a>
                             <p class="training-card-desc"><?= htmlspecialchars($tDesc) ?></p>
 
                             <div class="training-stats-row">
-                                <span class="training-stats-item">
-                                    <span class="material-symbols-outlined">verified</span>
-                                    <span><?= number_format($certifiedCount) ?> Certified</span>
-                                </span>
-                                <span class="training-stats-item">
-                                    <span class="material-symbols-outlined">language</span>
-                                    <span>English</span>
-                                </span>
+                                <?php if ($moduleCount > 0): ?>
+                                    <span class="training-stats-item">
+                                        <span class="material-symbols-outlined">menu_book</span>
+                                        <span><?= $moduleCount ?> Modules · <?= $lessonCount ?> Lessons</span>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="training-stats-item">
+                                        <span class="material-symbols-outlined">verified</span>
+                                        <span><?= number_format($certifiedCount) ?> Certified</span>
+                                    </span>
+                                <?php endif; ?>
+                                <?php if ($durationLabel !== ''): ?>
+                                    <span class="training-stats-item">
+                                        <span class="material-symbols-outlined">schedule</span>
+                                        <span><?= htmlspecialchars($durationLabel) ?></span>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="training-stats-item">
+                                        <span class="material-symbols-outlined">language</span>
+                                        <span>English</span>
+                                    </span>
+                                <?php endif; ?>
                             </div>
 
-                            <a href="<?= BASE_URL ?>/trainings/detail?id=<?= (int) $training['id']; ?>" class="read-link">
-                                <span>Explore Program</span>
+                            <a href="<?= htmlspecialchars($detailUrl) ?>" class="read-link">
+                                <span><?= !empty($learnerEnrollment) ? 'Continue Learning' : ($isOnlineCourse ? 'View Curriculum & Enroll' : 'Explore Program') ?></span>
                                 <span class="material-symbols-outlined arrow-icon">arrow_forward</span>
                             </a>
                         </div>

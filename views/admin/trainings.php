@@ -354,6 +354,9 @@ $hasActiveFilters = (($current_status ?? 'all') !== 'all' || !empty($search_quer
                             <!-- Action Buttons -->
                             <td class="text-end">
                                 <div class="action-btns justify-content-end">
+                                    <a href="<?= BASE_URL ?>/admin/lms/course/<?= $training['id'] ?>/curriculum" class="btn-action" title="Manage Course Curriculum">
+                                        <span class="material-symbols-outlined fs-16">menu_book</span>
+                                    </a>
                                     <a href="<?= BASE_URL ?>/admin/cohorts?training_id=<?= $training['id'] ?>" class="btn-action" title="Manage Cohorts">
                                         <span class="material-symbols-outlined fs-16">groups_2</span>
                                     </a>

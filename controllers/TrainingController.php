@@ -4,10 +4,27 @@ class TrainingController extends BaseController {
     public function index() {
         try {
             $model = new TrainingModel($this->db);
-            $trainings = $model->getAllTrainings();
+            $courseModel = new CourseModel($this->db);
+
+            $filters = [
+                'level' => trim((string)($_GET['level'] ?? 'all')),
+                'mode'  => trim((string)($_GET['mode'] ?? 'all')),
+                'q'     => trim((string)($_GET['q'] ?? '')),
+            ];
+            $trainings = $courseModel->getPublishedCatalogue($filters);
 
             require_once ROOT_PATH . '/models/CohortModel.php';
             $cohortModel = new CohortModel($this->db);
+
+            $enrolledCourseIds = [];
+            if ($this->isLoggedIn()) {
+                $enrollmentModel = new EnrollmentModel($this->db);
+                foreach ($enrollmentModel->getLearnerEnrollments((int)$_SESSION['member_id']) as $enr) {
+                    if (in_array($enr['enrollment_status'], ['active', 'completed'], true)) {
+                        $enrolledCourseIds[(int)$enr['course_id']] = $enr;
+                    }
+                }
+            }
 
             foreach ($trainings as &$t) {
                 try {
@@ -17,9 +34,11 @@ class TrainingController extends BaseController {
                     }
                     $selectedCohort = $t['active_cohort'] ?: ($t['upcoming_cohort'] ?: null);
                     $t['effective_fee'] = $model->getEffectivePaymentAmount($t['id'], $selectedCohort['id'] ?? null);
+                    $t['learner_enrollment'] = $enrolledCourseIds[(int)$t['id']] ?? null;
                 } catch (\Throwable $te) {
                     $t['active_cohort'] = null;
                     $t['upcoming_cohort'] = null;
+                    $t['learner_enrollment'] = null;
                     $t['effective_fee'] = [
                         'payments_enabled'   => false,
                         'amount_kobo'        => 0,
@@ -32,25 +51,62 @@ class TrainingController extends BaseController {
 
             $data = [
                 'trainings' => $trainings,
-                'contact' => $model->getContactDetails()
+                'filters'   => $filters,
+                'is_learner_logged_in' => $this->isLoggedIn(),
+                'contact'   => $model->getContactDetails()
             ];
             $this->render("trainings/index", $data);
         } catch (\Throwable $e) {
             error_log("TrainingController::index error: " . $e->getMessage());
             $this->render("trainings/index", [
                 'trainings' => [],
-                'contact' => []
+                'filters'   => ['level' => 'all', 'mode' => 'all', 'q' => ''],
+                'is_learner_logged_in' => $this->isLoggedIn(),
+                'contact'   => []
             ]);
         }
+    }
+
+    public function detailBySlug($slug = null) {
+        $slug = trim((string)($slug ?? ''));
+        if ($slug === '') {
+            header("Location: " . BASE_URL . "/trainings");
+            exit();
+        }
+        $courseModel = new CourseModel($this->db);
+        $course = $courseModel->getCourseBySlug($slug);
+        if (!$course && ctype_digit($slug)) {
+            $this->detail((int)$slug);
+            return;
+        }
+        if (!$course) {
+            http_response_code(404);
+            $this->render("trainings/detail", [
+                'training'           => null,
+                'active_cohort'      => null,
+                'upcoming_cohort'    => null,
+                'all_cohorts'        => [],
+                'curriculum_modules' => [],
+                'course_resources'   => [],
+                'learning_objectives'=> [],
+                'course_glossary'    => [],
+                'learner_enrollment' => null,
+                'payment_info'       => ['payments_enabled' => false, 'amount_kobo' => 0, 'amount_naira' => 0.0, 'is_cohort_override' => false],
+                'csrf_token'         => CSRF::generateToken(),
+            ]);
+            return;
+        }
+        $this->detail((int)$course['id']);
     }
 
     public function detail($id = null) {
         $id = $id ?? $_GET['id'] ?? null;
         try {
             $model = new TrainingModel($this->db);
+            $courseModel = new CourseModel($this->db);
             $training = $id ? $model->getTrainingById($id) : null;
 
-            if (!$training) {
+            if (!$training || (($training['course_status'] ?? 'published') !== 'published' && empty($_SESSION['admin_id']))) {
                 header("Location: " . BASE_URL . "/trainings");
                 exit();
             }
@@ -79,13 +135,33 @@ class TrainingController extends BaseController {
                 error_log("TrainingController::detail cohort error: " . $ce->getMessage());
             }
 
+            $curriculumModules = $courseModel->getCurriculumTree((int)$training['id'], true);
+            $courseResources   = $courseModel->getResources((int)$training['id']);
+            $objectives        = json_decode((string)($training['learning_objectives'] ?? '[]'), true);
+            $glossary          = json_decode((string)($training['glossary_json'] ?? '[]'), true);
+
+            $learnerEnrollment = null;
+            if ($this->isLoggedIn()) {
+                $enrollmentModel = new EnrollmentModel($this->db);
+                $learnerEnrollment = $enrollmentModel->getEnrollment((int)$_SESSION['member_id'], (int)$training['id']);
+            }
+
             $data = [
-                'training'        => $training,
-                'active_cohort'   => $activeCohort,
-                'upcoming_cohort' => $upcomingCohort,
-                'all_cohorts'     => $allCohorts,
-                'contact'         => $model->getContactDetails(),
-                'payment_info'    => $paymentInfo
+                'training'            => $training,
+                'active_cohort'       => $activeCohort,
+                'upcoming_cohort'     => $upcomingCohort,
+                'all_cohorts'         => $allCohorts,
+                'curriculum_modules'  => $curriculumModules,
+                'course_resources'    => $courseResources,
+                'learning_objectives' => is_array($objectives) ? $objectives : [],
+                'course_glossary'     => is_array($glossary) ? $glossary : [],
+                'learner_enrollment'  => $learnerEnrollment,
+                'is_learner_logged_in'=> $this->isLoggedIn(),
+                'csrf_token'          => CSRF::generateToken(),
+                'og_title'            => strip_tags((string)$training['training_name']),
+                'og_description'      => strip_tags((string)($training['training_description'] ?? '')),
+                'contact'             => $model->getContactDetails(),
+                'payment_info'        => $paymentInfo
             ];
             $this->render("trainings/detail", $data);
         } catch (\Throwable $e) {
@@ -581,6 +657,55 @@ class TrainingController extends BaseController {
         $transaction = $payModel->getTransactionByReference($reference);
         $application = $payModel->getApplicationByReference($reference);
 
+        // Online Course Enrollment Paystack Callback Path
+        if (!$application && $transaction && !empty($transaction['enrollment_id'])) {
+            $enrollmentModel = new EnrollmentModel($this->db);
+            $enrollment = $enrollmentModel->getEnrollmentByReference($reference);
+            if (!$enrollment) {
+                $_SESSION['student_error'] = "Enrollment record not found for reference {$reference}.";
+                header("Location: " . BASE_URL . "/student/dashboard");
+                exit();
+            }
+
+            $verifyResult = PaystackService::verifyTransaction($reference);
+            if ($verifyResult['success'] && $verifyResult['paid']) {
+                $expectedAmountKobo = (int)($transaction['amount'] ?? 0);
+                if ($verifyResult['currency'] !== 'NGN' || $verifyResult['amount'] !== $expectedAmountKobo) {
+                    $payModel->markTransactionFailed($reference, "Amount or currency mismatch: expected {$expectedAmountKobo} NGN, got {$verifyResult['amount']} {$verifyResult['currency']}");
+                    $_SESSION['student_error'] = "Payment verification mismatch detected for reference {$reference}. Please contact support.";
+                    header("Location: " . BASE_URL . "/student/dashboard");
+                    exit();
+                }
+
+                $finalized = $payModel->finalizeEnrollmentPaymentAtomically(
+                    $reference,
+                    $verifyResult['amount'],
+                    (string)($verifyResult['data']['id'] ?? ''),
+                    (string)$verifyResult['channel'],
+                    (string)$verifyResult['gateway_response'],
+                    $verifyResult['paid_at']
+                );
+
+                if ($finalized['ok'] && $finalized['first_activation']) {
+                    $adminModel = new AdminModel();
+                    $adminModel->addNotification(
+                        'Online Course Payment Confirmed',
+                        "Payment of " . PaystackService::formatKobo($verifyResult['amount']) . " confirmed from {$enrollment['member_name']} for {$enrollment['training_name']}.",
+                        "admin/lms/enrollments"
+                    );
+                }
+
+                $_SESSION['student_success'] = "Payment verified! You are now enrolled in {$enrollment['training_name']}.";
+                header("Location: " . BASE_URL . "/student/course/" . rawurlencode((string)$enrollment['course_slug']));
+                exit();
+            }
+
+            $payModel->markTransactionFailed($reference, $verifyResult['message'] ?? 'Transaction was not completed.');
+            $_SESSION['student_error'] = $verifyResult['message'] ?? 'Payment was cancelled or unsuccessful. Please try again.';
+            header("Location: " . BASE_URL . "/trainings/" . rawurlencode((string)$enrollment['course_slug']));
+            exit();
+        }
+
         if (!$application) {
             $_SESSION['registration_error'] = "Application not found for transaction reference {$reference}.";
             header("Location: " . BASE_URL . "/trainings");
@@ -714,7 +839,34 @@ class TrainingController extends BaseController {
                 $transaction = $payModel->getTransactionByReference($reference);
                 $application = $payModel->getApplicationByReference($reference);
 
-                if ($application && $transaction) {
+                if ($transaction && !$application && !empty($transaction['enrollment_id'])) {
+                    $expectedAmountKobo = (int)$transaction['amount'];
+                    $paidAmountKobo = (int)($tx['amount'] ?? 0);
+                    $paidCurrency = $tx['currency'] ?? 'NGN';
+
+                    if ($paidCurrency === 'NGN' && $paidAmountKobo === $expectedAmountKobo) {
+                        $finalized = $payModel->finalizeEnrollmentPaymentAtomically(
+                            $reference,
+                            $paidAmountKobo,
+                            (string)($tx['id'] ?? ''),
+                            (string)($tx['channel'] ?? 'card'),
+                            (string)($tx['gateway_response'] ?? 'Successful'),
+                            $tx['paid_at'] ?? null
+                        );
+                        if ($finalized['ok'] && $finalized['first_activation']) {
+                            $enrollmentModel = new EnrollmentModel($this->db);
+                            $enrollment = $enrollmentModel->getEnrollmentByReference($reference);
+                            if ($enrollment) {
+                                $adminModel = new AdminModel();
+                                $adminModel->addNotification(
+                                    'Online Course Payment Confirmed (Webhook)',
+                                    "Payment of " . PaystackService::formatKobo($paidAmountKobo) . " confirmed from {$enrollment['member_name']} for {$enrollment['training_name']}.",
+                                    "admin/lms/enrollments"
+                                );
+                            }
+                        }
+                    }
+                } elseif ($application && $transaction) {
                     $expectedAmountKobo = (int)$transaction['amount'];
                     $paidAmountKobo = (int)($tx['amount'] ?? 0);
                     $paidCurrency = $tx['currency'] ?? 'NGN';

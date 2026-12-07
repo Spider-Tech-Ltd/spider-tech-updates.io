@@ -216,6 +216,88 @@ class PaymentModel
     }
 
     /**
+     * Create an initial pending transaction attempt for an online course enrollment
+     */
+    public function createEnrollmentTransaction(
+        int $enrollmentId,
+        int $memberId,
+        int $courseId,
+        ?int $cohortId,
+        string $reference,
+        int $amountKobo,
+        string $customerEmail,
+        array $metadata = []
+    ): int|false {
+        $sql = "INSERT INTO `payment_transactions` (
+            `application_id`, `enrollment_id`, `member_id`, `program_id`, `cohort_id`, `reference`,
+            `amount`, `currency`, `status`, `customer_email`, `metadata`, `created_at`
+        ) VALUES (
+            0, :enrollment_id, :member_id, :program_id, :cohort_id, :reference,
+            :amount, 'NGN', 'pending', :customer_email, :metadata, NOW()
+        )";
+
+        $stmt = $this->db->prepare($sql);
+        $result = $stmt->execute([
+            ':enrollment_id'  => $enrollmentId,
+            ':member_id'      => $memberId,
+            ':program_id'     => $courseId,
+            ':cohort_id'      => $cohortId,
+            ':reference'      => $reference,
+            ':amount'         => $amountKobo,
+            ':customer_email' => $customerEmail,
+            ':metadata'       => !empty($metadata) ? json_encode($metadata) : null,
+        ]);
+
+        return $result ? (int)$this->db->lastInsertId() : false;
+    }
+
+    /**
+     * Atomically verify and finalize an online course enrollment payment inside a DB transaction.
+     * Returns ['ok' => bool, 'first_activation' => bool].
+     *
+     * @return array{ok: bool, first_activation: bool}
+     */
+    public function finalizeEnrollmentPaymentAtomically(
+        string $reference,
+        int $paidAmountKobo,
+        ?string $paystackRef = null,
+        ?string $channel = null,
+        ?string $gatewayResponse = null,
+        ?string $paidAt = null
+    ): array {
+        $startedTx = false;
+        try {
+            if (!$this->db->inTransaction()) {
+                $this->db->beginTransaction();
+                $startedTx = true;
+            }
+
+            $isFirstSuccess = $this->markTransactionSuccess(
+                $reference,
+                $paystackRef,
+                $channel,
+                $gatewayResponse,
+                $paidAt
+            );
+
+            $enrollmentModel = new EnrollmentModel($this->db);
+            $enrollmentModel->activatePaidEnrollment($reference, $paidAmountKobo);
+
+            if ($startedTx) {
+                $this->db->commit();
+            }
+
+            return ['ok' => true, 'first_activation' => $isFirstSuccess];
+        } catch (Throwable $e) {
+            if ($startedTx && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            error_log('PaymentModel::finalizeEnrollmentPaymentAtomically error: ' . $e->getMessage());
+            return ['ok' => false, 'first_activation' => false];
+        }
+    }
+
+    /**
      * Aggregate payment revenue and counts for Admin dashboard
      */
     public function getPaymentSummaryStats(): array
