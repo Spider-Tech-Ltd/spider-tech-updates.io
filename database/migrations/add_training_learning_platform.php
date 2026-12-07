@@ -273,6 +273,17 @@ try {
     }
 
     echo "\nMigration completed successfully!\n";
+
+    if (in_array('--seed', $argv ?? [], true)) {
+        echo "\nRunning initial course curriculum seeder (--seed)...\n";
+        require_once dirname(__DIR__) . '/seeders/seed_training_platform_courses.php';
+        foreach (getTrainingPlatformCoursesSeedData() as $course) {
+            seedCoursePackage($db, $course);
+        }
+        echo "\nInitial courses seeded successfully!\n";
+    } else {
+        echo "Next step: Run `php database/seeders/seed_training_platform_courses.php` (or re-run with `--seed`) to populate Cybersecurity, Data Analysis, and Web Development courses.\n";
+    }
 } catch (Throwable $e) {
     echo "[ERROR] Migration failed: " . $e->getMessage() . "\n";
     exit(1);

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#110f0d"/>
+      <stop offset="100%" stop-color="#172030"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="70%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#f48221" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f48221" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#f48221" stroke-opacity="0.1" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="800" height="500" fill="url(#glow)"/>
+  <g transform="translate(260,125)">
+    <rect x="0" y="0" width="280" height="190" rx="14" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/>
+    <circle cx="24" cy="22" r="5" fill="#f48221"/>
+    <circle cx="42" cy="22" r="5" fill="#94a3b8"/>
+    <circle cx="60" cy="22" r="5" fill="#64748b"/>
+    <line x1="0" y1="42" x2="280" y2="42" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+    <path d="M105 90 L70 118 L105 146" fill="none" stroke="#f48221" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M175 90 L210 118 L175 146" fill="none" stroke="#f48221" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="152" y1="82" x2="128" y2="154" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="400" y="388" text-anchor="middle" fill="#ffffff" font-family="Poppins,Segoe UI,Arial,sans-serif" font-size="30" font-weight="700">Web Development</text>
+  <text x="400" y="422" text-anchor="middle" fill="#f48221" font-family="Poppins,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" letter-spacing="2">SPIDER TECHNOLOGIES · FULL-STACK TRACK</text>
+</svg>

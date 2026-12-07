@@ -38,6 +38,7 @@ function seedCoursePackage(PDO $db, array $course): int
                 training_description = :desc,
                 training_details = :details,
                 training_icon = :icon,
+                training_image = :image,
                 show_on_home = 1,
                 registration_available = 1
             WHERE id = :id
@@ -57,6 +58,7 @@ function seedCoursePackage(PDO $db, array $course): int
             ':desc'       => $course['description'],
             ':details'    => $course['details'],
             ':icon'       => $course['icon'],
+            ':image'      => $course['image'],
             ':id'         => $courseId,
         ]);
         echo "[UPDATE] Updated course '{$course['name']}' (ID {$courseId}).\n";
@@ -222,7 +224,7 @@ function getTrainingPlatformCoursesSeedData(): array
         'prerequisites'       => 'No prior technical or coding background required. Everyday familiarity with web browsers, email, and mobile devices is sufficient.',
         'source'              => 'notebooklm_verified',
         'icon'                => 'fas fa-shield-halved',
-        'image'               => 'images/pictures/cybersecurity-course.jpg',
+        'image'               => 'images/courses/cybersecurity-course.svg',
         'sort_order'          => 1,
         'payments_enabled'    => false,
         'payment_amount_kobo' => 0,
@@ -952,7 +954,7 @@ function getTrainingPlatformCoursesSeedData(): array
         'prerequisites'       => 'Built for complete beginners with zero coding or spreadsheet experience.',
         'source'              => 'notebooklm_verified',
         'icon'                => 'fas fa-chart-line',
-        'image'               => 'images/pictures/data-analysis-course.jpg',
+        'image'               => 'images/courses/data-analysis-course.svg',
         'sort_order'          => 2,
         'payments_enabled'    => false,
         'payment_amount_kobo' => 0,
@@ -1359,7 +1361,7 @@ function getTrainingPlatformCoursesSeedData(): array
         'prerequisites'       => 'Basic computer literacy. No prior programming experience required.',
         'source'              => 'starter_curriculum',
         'icon'                => 'fas fa-code',
-        'image'               => 'images/pictures/web-development-course.jpg',
+        'image'               => 'images/courses/web-development-course.svg',
         'sort_order'          => 3,
         'payments_enabled'    => false,
         'payment_amount_kobo' => 0,
@@ -1457,8 +1459,11 @@ function getTrainingPlatformCoursesSeedData(): array
     return [$cybersecurity, $dataAnalysis, $webDevelopment];
 }
 
-// Run when executed directly from CLI
-if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+// Run when executed directly from CLI (case-insensitive path check for Windows compatibility)
+if (
+    PHP_SAPI === 'cli' &&
+    strcasecmp((string)(realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: ''), (string)(realpath(__FILE__) ?: __FILE__)) === 0
+) {
     try {
         $db = (new Database())->getConnection();
         if (!$db) {

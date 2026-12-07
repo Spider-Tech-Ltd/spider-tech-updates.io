@@ -88,6 +88,13 @@
         $cohortBadgeLabel = !empty($active_cohort['cohort_name']) ? $active_cohort['cohort_name'] : (!empty($upcoming_cohort['cohort_name']) ? $upcoming_cohort['cohort_name'] : 'Cohort Intake');
     ?>
         <div class="container">
+            <?php if (!empty($_SESSION['student_error'])): ?>
+                <div class="lms-alert lms-alert-error mb-4" role="alert"><?= htmlspecialchars($_SESSION['student_error']); unset($_SESSION['student_error']); ?></div>
+            <?php endif; ?>
+            <?php if (!empty($_SESSION['student_success'])): ?>
+                <div class="lms-alert lms-alert-success mb-4" role="status"><?= htmlspecialchars($_SESSION['student_success']); unset($_SESSION['student_success']); ?></div>
+            <?php endif; ?>
+
             <div class="mb-4">
                 <a href="<?= BASE_URL ?>/trainings" class="back-nav-link">
                     <span class="material-symbols-outlined">keyboard_backspace</span>
@@ -377,12 +384,6 @@
                             $isPaidOnline = !empty($payment_info['payments_enabled']) && ((int)($payment_info['amount_kobo'] ?? 0) > 0);
                             $returnPath = $courseSlugUrl !== '' ? ('trainings/' . $courseSlugUrl) : ('trainings/detail?id=' . (int)$training['id']);
                         ?>
-                        <?php if (!empty($_SESSION['student_error'])): ?>
-                            <div class="lms-alert lms-alert-error mt-3"><?= htmlspecialchars($_SESSION['student_error']); unset($_SESSION['student_error']); ?></div>
-                        <?php endif; ?>
-                        <?php if (!empty($_SESSION['student_success'])): ?>
-                            <div class="lms-alert lms-alert-success mt-3"><?= htmlspecialchars($_SESSION['student_success']); unset($_SESSION['student_success']); ?></div>
-                        <?php endif; ?>
 
                         <?php if ($isOnlineCourse): ?>
                             <div class="p-3 rounded-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0;">
@@ -431,8 +432,8 @@
                                     <span><?= $isPaidOnline ? ('Register & Enroll (' . format_naira($payment_info['amount_kobo'] ?? 0) . ')') : 'Create Account to Enroll' ?></span>
                                     <span class="material-symbols-outlined">arrow_forward</span>
                                 </a>
-                                <div class="text-center mt-2" style="font-size:0.84rem;">
-                                    Already have an account? <a href="<?= BASE_URL ?>/student/login?return_to=<?= urlencode($returnPath) ?>" style="color:#f48221; font-weight:600;">Sign In</a>
+                                <div class="text-center mt-2" style="font-size:0.85rem; color:#334155;">
+                                    Already have an account? <a href="<?= BASE_URL ?>/student/login?return_to=<?= urlencode($returnPath) ?>" style="color:#f48221; font-weight:700;">Sign In</a>
                                 </div>
                             <?php endif; ?>
                         <?php elseif (!empty($training['registration_available']) && !empty($active_cohort)): ?>
@@ -481,140 +482,6 @@
                             </div>
                         <?php endif; ?>
                     </div>
-
-                    <?php if (!empty($learning_objectives)): ?>
-                    <div class="lms-objectives-card">
-                        <h3 class="lms-section-heading">
-                            <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
-                            <span>What You Will Learn</span>
-                        </h3>
-                        <ul class="lms-objectives-grid">
-                            <?php foreach ($learning_objectives as $obj): ?>
-                                <li>
-                                    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                                    <span><?= htmlspecialchars((string)$obj) ?></span>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                        <?php if (!empty($training['prerequisites'])): ?>
-                            <div class="mt-3 pt-3 border-top">
-                                <strong class="d-block mb-1" style="font-size:0.88rem; color:#0f172a;">Prerequisites</strong>
-                                <p class="mb-0 text-muted" style="font-size:0.88rem;"><?= htmlspecialchars((string)$training['prerequisites']) ?></p>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                    <?php endif; ?>
-
-                    <?php if (!empty($curriculum_modules)): ?>
-                    <?php
-                        $totalLessonsCount = 0;
-                        foreach ($curriculum_modules as $cm) {
-                            $totalLessonsCount += count($cm['lessons'] ?? []);
-                        }
-                        $courseSlugSafe = trim((string)($training['slug'] ?? ''));
-                        $hasActiveEnrollment = !empty($learner_enrollment) && in_array($learner_enrollment['enrollment_status'] ?? '', ['active', 'completed'], true);
-                    ?>
-                    <div class="lms-curriculum-card">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                            <h3 class="lms-section-heading mb-0">
-                                <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
-                                <span>Course Curriculum</span>
-                            </h3>
-                            <span class="text-muted" style="font-size:0.84rem; font-weight:600;">
-                                <?= count($curriculum_modules) ?> Modules &bull; <?= $totalLessonsCount ?> Lessons
-                            </span>
-                        </div>
-
-                        <?php foreach ($curriculum_modules as $mIdx => $mod): ?>
-                        <div class="lms-module-accordion" x-data="{ open: <?= $mIdx === 0 ? 'true' : 'false' ?> }">
-                            <button type="button" class="lms-module-trigger" @click="open = !open" :aria-expanded="open">
-                                <div>
-                                    <div class="lms-module-title"><?= htmlspecialchars((string)$mod['title']) ?></div>
-                                    <?php if (!empty($mod['summary'])): ?>
-                                        <div class="text-muted" style="font-size:0.8rem; margin-top:2px;"><?= htmlspecialchars((string)$mod['summary']) ?></div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="lms-module-meta"><?= count($mod['lessons'] ?? []) ?> items</span>
-                                    <span class="material-symbols-outlined" style="font-size:20px; transition:transform .2s;" :style="open ? 'transform:rotate(180deg)' : ''">expand_more</span>
-                                </div>
-                            </button>
-                            <ul class="lms-lesson-list" x-show="open" x-collapse>
-                                <?php foreach (($mod['lessons'] ?? []) as $les):
-                                    $lType = $les['lesson_type'] ?? 'text';
-                                    $lIcon = match ($lType) {
-                                        'video' => 'play_circle',
-                                        'interactive' => 'science',
-                                        'assessment' => 'quiz',
-                                        'resource' => 'description',
-                                        'assignment' => 'assignment',
-                                        default => 'article',
-                                    };
-                                    $canPreview = !empty($les['is_preview']);
-                                    $lessonHref = ($courseSlugSafe !== '' && ($hasActiveEnrollment || $canPreview))
-                                        ? BASE_URL . '/student/course/' . rawurlencode($courseSlugSafe) . '/lesson/' . rawurlencode((string)$les['slug'])
-                                        : null;
-                                ?>
-                                <li class="lms-lesson-row">
-                                    <div class="lms-lesson-left">
-                                        <span class="material-symbols-outlined" aria-hidden="true"><?= $lIcon ?></span>
-                                        <div>
-                                            <?php if ($lessonHref !== null): ?>
-                                                <a href="<?= htmlspecialchars($lessonHref) ?>" class="text-dark fw-semibold text-decoration-none">
-                                                    <?= htmlspecialchars((string)$les['title']) ?>
-                                                </a>
-                                            <?php else: ?>
-                                                <span><?= htmlspecialchars((string)$les['title']) ?></span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                        <span class="text-muted" style="font-size:0.78rem;"><?= (int)($les['duration_minutes'] ?? 15) ?> min</span>
-                                        <?php if ($hasActiveEnrollment && $lessonHref !== null): ?>
-                                            <a href="<?= htmlspecialchars($lessonHref) ?>" class="lms-preview-badge">Open</a>
-                                        <?php elseif ($canPreview && $lessonHref !== null): ?>
-                                            <a href="<?= htmlspecialchars($lessonHref) ?>" class="lms-preview-badge">Free Preview</a>
-                                        <?php else: ?>
-                                            <span class="material-symbols-outlined text-muted" style="font-size:16px;" title="Enroll to unlock">lock</span>
-                                        <?php endif; ?>
-                                    </div>
-                                </li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </div>
-                        <?php endforeach; ?>
-                    </div>
-                    <?php endif; ?>
-
-                    <?php if (!empty($course_glossary)): ?>
-                    <div class="lms-glossary-card" x-data="{ showGlossary: false }">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h3 class="lms-section-heading mb-0">
-                                <span class="material-symbols-outlined" aria-hidden="true">dictionary</span>
-                                <span>Course Glossary (<?= count($course_glossary) ?> Terms)</span>
-                            </h3>
-                            <button type="button" class="lms-btn-outline" @click="showGlossary = !showGlossary" x-text="showGlossary ? 'Hide Glossary' : 'Inspect Terms'"></button>
-                        </div>
-                        <div x-show="showGlossary" x-collapse class="mt-3">
-                            <div class="lesson-table-wrap">
-                                <table class="lesson-block-table">
-                                    <thead>
-                                        <tr><th>Term</th><th>Category</th><th>Definition</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($course_glossary as $g): ?>
-                                            <tr>
-                                                <td><strong><?= htmlspecialchars((string)($g['term'] ?? '')) ?></strong></td>
-                                                <td><?= htmlspecialchars((string)($g['category'] ?? '')) ?></td>
-                                                <td><?= htmlspecialchars((string)($g['definition'] ?? '')) ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                    <?php endif; ?>
                 </div>
             </div>
         </div>
