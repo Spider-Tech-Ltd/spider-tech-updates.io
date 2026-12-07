@@ -223,15 +223,15 @@
                         <?php foreach ($curriculum_modules as $mIdx => $mod): ?>
                         <div class="lms-module-accordion" x-data="{ open: <?= $mIdx === 0 ? 'true' : 'false' ?> }">
                             <button type="button" class="lms-module-trigger" @click="open = !open" :aria-expanded="open">
-                                <div>
+                                <div class="lms-module-trigger-text">
                                     <div class="lms-module-title"><?= htmlspecialchars((string)$mod['title']) ?></div>
                                     <?php if (!empty($mod['summary'])): ?>
-                                        <div class="text-muted" style="font-size:0.8rem; margin-top:2px;"><?= htmlspecialchars((string)$mod['summary']) ?></div>
+                                        <div class="lms-module-summary"><?= htmlspecialchars((string)$mod['summary']) ?></div>
                                     <?php endif; ?>
                                 </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="lms-module-meta"><?= count($mod['lessons'] ?? []) ?> items</span>
-                                    <span class="material-symbols-outlined" style="font-size:20px; transition:transform .2s;" :style="open ? 'transform:rotate(180deg)' : ''">expand_more</span>
+                                <div class="lms-module-right">
+                                    <span class="lms-module-meta"><?= count($mod['lessons'] ?? []) ?> <?= count($mod['lessons'] ?? []) === 1 ? 'lesson' : 'lessons' ?></span>
+                                    <span class="material-symbols-outlined" style="font-size:20px; color:#64748b; transition:transform .2s;" :style="open ? 'transform:rotate(180deg)' : ''">expand_more</span>
                                 </div>
                             </button>
                             <ul class="lms-lesson-list" x-show="open" x-collapse>
@@ -502,3 +502,28 @@
 
 <!-- Include Modular Newsletter -->
 <?php include ROOT_PATH . '/views/layout/newsletter.php'; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+        if (typeof window.Alpine === 'undefined') {
+            document.querySelectorAll('.lms-module-accordion').forEach(function (acc, idx) {
+                const btn = acc.querySelector('.lms-module-trigger');
+                const list = acc.querySelector('.lms-lesson-list');
+                const chev = acc.querySelector('.lms-module-right .material-symbols-outlined');
+                if (!btn || !list) return;
+                const startOpen = idx === 0;
+                list.style.display = startOpen ? 'block' : 'none';
+                btn.setAttribute('aria-expanded', startOpen ? 'true' : 'false');
+                if (chev) chev.style.transform = startOpen ? 'rotate(180deg)' : '';
+                btn.addEventListener('click', function () {
+                    const isOpen = list.style.display !== 'none';
+                    list.style.display = isOpen ? 'none' : 'block';
+                    btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+                    if (chev) chev.style.transform = isOpen ? '' : 'rotate(180deg)';
+                });
+            });
+        }
+    }, 350);
+});
+</script>

@@ -4,13 +4,23 @@
 <?php
     $courseSlug = (string)($course['slug'] ?? '');
     $progressPct = (int)($enrollment['progress_percent'] ?? 0);
+    $totalLessonsAll = 0;
+    $completedLessonsAll = 0;
+    foreach ($curriculum_modules as $mCountItem) {
+        foreach (($mCountItem['lessons'] ?? []) as $lCountItem) {
+            $totalLessonsAll++;
+            if (isset($progress_map[(int)$lCountItem['id']]) && ($progress_map[(int)$lCountItem['id']]['status'] === 'completed')) {
+                $completedLessonsAll++;
+            }
+        }
+    }
 ?>
 
-<section class="page-header" style="padding:118px 0 38px;">
+<section class="page-header" style="padding:114px 0 32px;">
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
             <div>
-                <h1 class="page-title" style="font-size:clamp(1.6rem, 2.8vw, 2.2rem);"><?= htmlspecialchars((string)$course['training_name']) ?></h1>
+                <h1 class="page-title" style="font-size:clamp(1.5rem, 2.5vw, 2rem);"><?= htmlspecialchars((string)$course['training_name']) ?></h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb-custom">
                         <li class="breadcrumb-item-custom"><a href="<?= BASE_URL ?>/trainings">Trainings</a></li>
@@ -33,162 +43,197 @@
     </div>
 </section>
 
-<section class="lms-portal-section">
+<section class="lms-portal-section lms-learning-workspace">
     <div class="container">
         <?php if (!empty($is_preview_mode)): ?>
-            <div class="lms-alert lms-alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="lms-alert lms-alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-0">
                 <span><strong>Free Preview Mode:</strong> Enroll in this course to unlock all modules, quizzes, progress tracking, and your completion certificate.</span>
-                <a href="<?= BASE_URL ?>/trainings/<?= rawurlencode($courseSlug) ?>" class="lms-btn-primary" style="padding:6px 14px; font-size:0.8rem;">Enroll Now</a>
+                <a href="<?= BASE_URL ?>/trainings/<?= rawurlencode($courseSlug) ?>" class="lms-btn-primary" style="padding:7px 14px; font-size:0.82rem;">Enroll Now</a>
             </div>
         <?php endif; ?>
 
         <div class="lms-player-shell">
-            <!-- Module & Lesson Navigation Sidebar -->
+            <!-- Full-Height Course Content Sidebar (No Inner Scrollbar) -->
             <aside class="lms-player-sidebar" aria-label="Course curriculum navigation">
                 <div class="lms-player-sidebar-header">
-                    <h4>Course Progress</h4>
-                    <div class="d-flex justify-content-between small mb-1" style="color:rgba(255,255,255,0.8);">
-                        <span>Completion</span>
+                    <h4>Course Content</h4>
+                    <div class="lms-player-progress-meta">
+                        <span><?= $completedLessonsAll ?> of <?= $totalLessonsAll ?> lessons completed</span>
                         <strong id="courseProgressLabel"><?= $progressPct ?>%</strong>
                     </div>
-                    <div class="lms-progress-track" style="background:rgba(255,255,255,0.18);">
+                    <div class="lms-progress-track">
                         <div class="lms-progress-fill" id="courseProgressBar" style="width: <?= $progressPct ?>%;"></div>
                     </div>
                 </div>
 
                 <div class="lms-player-nav-body">
-                    <?php foreach ($curriculum_modules as $mod): ?>
-                        <div class="lms-player-mod-title"><?= htmlspecialchars((string)$mod['title']) ?></div>
-                        <?php foreach (($mod['lessons'] ?? []) as $navLes):
-                            $isCurrent = ((int)$navLes['id'] === (int)$lesson['id']);
-                            $isDone = isset($progress_map[(int)$navLes['id']]) && ($progress_map[(int)$navLes['id']]['status'] === 'completed');
-                            $canOpen = !empty($has_access) || !empty($navLes['is_preview']);
-                            $navUrl = $canOpen
-                                ? BASE_URL . '/student/course/' . rawurlencode($courseSlug) . '/lesson/' . rawurlencode((string)$navLes['slug'])
-                                : BASE_URL . '/trainings/' . rawurlencode($courseSlug);
-                        ?>
-                            <a href="<?= htmlspecialchars($navUrl) ?>"
-                               class="lms-player-lesson-link <?= $isCurrent ? 'active' : '' ?> <?= $isDone ? 'completed' : '' ?>"
-                               <?= $isCurrent ? 'aria-current="page"' : '' ?>>
-                                <span class="material-symbols-outlined" style="font-size:18px; flex-shrink:0;">
-                                    <?= $isDone ? 'check_circle' : ($canOpen ? (($navLes['lesson_type'] === 'assessment') ? 'quiz' : 'play_circle') : 'lock') ?>
+                    <?php foreach ($curriculum_modules as $mod):
+                        $modLessons = $mod['lessons'] ?? [];
+                        $containsActive = false;
+                        $modDoneCount = 0;
+                        foreach ($modLessons as $ml) {
+                            if ((int)$ml['id'] === (int)$lesson['id']) {
+                                $containsActive = true;
+                            }
+                            if (isset($progress_map[(int)$ml['id']]) && ($progress_map[(int)$ml['id']]['status'] === 'completed')) {
+                                $modDoneCount++;
+                            }
+                        }
+                    ?>
+                        <div class="lms-sidebar-module" x-data="{ open: <?= $containsActive ? 'true' : 'false' ?> }">
+                            <button type="button" class="lms-sidebar-mod-btn" @click="open = !open" :aria-expanded="open">
+                                <span style="min-width:0; flex:1;">
+                                    <span class="lms-sidebar-mod-title"><?= htmlspecialchars((string)$mod['title']) ?></span>
+                                    <span class="lms-sidebar-mod-count">
+                                        <?= $modDoneCount ?>/<?= count($modLessons) ?> completed
+                                    </span>
                                 </span>
-                                <span class="flex-grow-1"><?= htmlspecialchars((string)$navLes['title']) ?></span>
-                                <span class="text-muted" style="font-size:0.72rem;"><?= (int)($navLes['duration_minutes'] ?? 15) ?>m</span>
-                            </a>
-                        <?php endforeach; ?>
+                                <span class="material-symbols-outlined lms-sidebar-mod-chevron" :style="open ? 'transform:rotate(180deg)' : ''">expand_more</span>
+                            </button>
+
+                            <div class="lms-sidebar-lessons" x-show="open" x-collapse>
+                                <?php foreach ($modLessons as $navLes):
+                                    $isCurrent = ((int)$navLes['id'] === (int)$lesson['id']);
+                                    $isDone = isset($progress_map[(int)$navLes['id']]) && ($progress_map[(int)$navLes['id']]['status'] === 'completed');
+                                    $canOpen = !empty($has_access) || !empty($navLes['is_preview']);
+                                    $navUrl = $canOpen
+                                        ? BASE_URL . '/student/course/' . rawurlencode($courseSlug) . '/lesson/' . rawurlencode((string)$navLes['slug'])
+                                        : BASE_URL . '/trainings/' . rawurlencode($courseSlug);
+                                    $navIcon = $isDone
+                                        ? 'check_circle'
+                                        : ($canOpen
+                                            ? match ($navLes['lesson_type'] ?? 'text') {
+                                                'assessment'  => 'quiz',
+                                                'interactive' => 'science',
+                                                'video'       => 'play_circle',
+                                                default       => 'article',
+                                            }
+                                            : 'lock');
+                                ?>
+                                    <a href="<?= htmlspecialchars($navUrl) ?>"
+                                       class="lms-player-lesson-link <?= $isCurrent ? 'active' : '' ?> <?= $isDone ? 'completed' : '' ?>"
+                                       <?= $isCurrent ? 'aria-current="page"' : '' ?>>
+                                        <span class="material-symbols-outlined" aria-hidden="true"><?= $navIcon ?></span>
+                                        <span class="flex-grow-1"><?= htmlspecialchars((string)$navLes['title']) ?></span>
+                                        <span class="lms-player-lesson-dur"><?= (int)($navLes['duration_minutes'] ?? 15) ?>m</span>
+                                    </a>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             </aside>
 
-            <!-- Main Lesson Content Panel -->
+            <!-- Main Open Editorial Reading & Interactive Column -->
             <article class="lms-player-main">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-4 border-bottom">
-                    <div>
-                        <div class="text-uppercase fw-bold" style="font-size:0.74rem; color:#f48221; letter-spacing:0.6px;">
-                            <?= htmlspecialchars((string)($lesson['module_title'] ?? '')) ?> &bull; <?= (int)($lesson['duration_minutes'] ?? 15) ?> min
-                        </div>
-                        <h2 class="mt-1 mb-0" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:1.55rem; color:#0f172a;">
-                            <?= htmlspecialchars((string)$lesson['title']) ?>
-                        </h2>
-                    </div>
-
-                    <?php if (!empty($has_access)): ?>
-                        <button type="button"
-                                id="markCompleteBtn"
-                                data-lesson-id="<?= (int)$lesson['id'] ?>"
-                                class="<?= !empty($is_lesson_completed) ? 'lms-btn-outline' : 'lms-btn-primary' ?>"
-                                <?= !empty($is_lesson_completed) ? 'disabled' : '' ?>>
-                            <span class="material-symbols-outlined" style="font-size:18px;"><?= !empty($is_lesson_completed) ? 'check_circle' : 'task_alt' ?></span>
-                            <span id="markCompleteText"><?= !empty($is_lesson_completed) ? 'Completed' : 'Mark Lesson Complete' ?></span>
-                        </button>
-                    <?php endif; ?>
-                </div>
-
-                <div id="certUnlockedBanner" class="lms-alert lms-alert-success" style="display:none;"></div>
-
-                <?php if (!empty($lesson['summary'])): ?>
-                    <p class="lead" style="font-size:1.02rem; color:#334155;"><?= htmlspecialchars((string)$lesson['summary']) ?></p>
-                <?php endif; ?>
-
-                <?php if (!empty($lesson['video_url'])): ?>
-                    <div class="lesson-video-wrap">
-                        <iframe src="<?= htmlspecialchars((string)$lesson['video_url']) ?>" title="<?= htmlspecialchars((string)$lesson['title']) ?>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Safe Structured Content Blocks -->
-                <div class="lesson-content-body">
-                    <?= $rendered_content ?>
-                </div>
-
-                <!-- Linked Assessment CTA -->
-                <?php if (!empty($lesson_assessment) && !empty($has_access)): ?>
-                    <div class="p-4 rounded-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background:#f8fafc; border:1px solid #e2e8f0;">
-                        <div>
-                            <div class="fw-bold" style="font-family:'Poppins',sans-serif; color:#0f172a;">
-                                <span class="material-symbols-outlined align-middle me-1" style="color:#f48221;">quiz</span>
-                                <?= htmlspecialchars((string)$lesson_assessment['title']) ?>
+                <div class="lms-reading-column">
+                    <header class="lms-lesson-header">
+                        <div style="min-width:0; flex:1;">
+                            <div class="lms-lesson-meta-line">
+                                <span><?= htmlspecialchars((string)($lesson['module_title'] ?? '')) ?></span>
+                                <span aria-hidden="true">&bull;</span>
+                                <span><?= (int)($lesson['duration_minutes'] ?? 15) ?> min read</span>
                             </div>
-                            <div class="small text-muted mt-1">
-                                Passing Score: <?= (int)$lesson_assessment['passing_score_percent'] ?>%
-                                <?php if (!empty($assessment_attempts)): ?>
-                                    &bull; Last attempt: <strong><?= htmlspecialchars((string)$assessment_attempts[0]['score_percent']) ?>%</strong>
-                                    (<?= !empty($assessment_attempts[0]['passed']) ? 'Passed' : 'Not yet passed' ?>)
-                                <?php endif; ?>
+                            <h2 class="lms-lesson-title"><?= htmlspecialchars((string)$lesson['title']) ?></h2>
+                        </div>
+
+                        <?php if (!empty($has_access)): ?>
+                            <button type="button"
+                                    id="markCompleteBtn"
+                                    data-lesson-id="<?= (int)$lesson['id'] ?>"
+                                    class="<?= !empty($is_lesson_completed) ? 'lms-btn-outline' : 'lms-btn-primary' ?>"
+                                    <?= !empty($is_lesson_completed) ? 'disabled' : '' ?>>
+                                <span class="material-symbols-outlined" style="font-size:18px;"><?= !empty($is_lesson_completed) ? 'check_circle' : 'task_alt' ?></span>
+                                <span id="markCompleteText"><?= !empty($is_lesson_completed) ? 'Completed' : 'Mark Complete' ?></span>
+                            </button>
+                        <?php endif; ?>
+                    </header>
+
+                    <div id="certUnlockedBanner" class="lms-alert lms-alert-success" style="display:none;"></div>
+
+                    <?php if (!empty($lesson['summary'])): ?>
+                        <p class="lms-lesson-lead"><?= htmlspecialchars((string)$lesson['summary']) ?></p>
+                    <?php endif; ?>
+
+                    <?php if (!empty($lesson['video_url'])): ?>
+                        <div class="lesson-video-wrap">
+                            <iframe src="<?= htmlspecialchars((string)$lesson['video_url']) ?>" title="<?= htmlspecialchars((string)$lesson['title']) ?>" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Safe Structured Content Blocks -->
+                    <div class="lesson-content-body">
+                        <?= $rendered_content ?>
+                    </div>
+
+                    <!-- Linked Assessment CTA -->
+                    <?php if (!empty($lesson_assessment) && !empty($has_access)): ?>
+                        <div class="lms-assessment-cta-box">
+                            <div>
+                                <div class="fw-bold d-flex align-items-center gap-2" style="font-family:'Poppins',sans-serif; font-size:0.98rem; color:#0f172a;">
+                                    <span class="material-symbols-outlined" style="color:#f48221; font-size:21px;">quiz</span>
+                                    <span><?= htmlspecialchars((string)$lesson_assessment['title']) ?></span>
+                                </div>
+                                <div class="small mt-1" style="color:#475569;">
+                                    Passing Score: <?= (int)$lesson_assessment['passing_score_percent'] ?>%
+                                    <?php if (!empty($assessment_attempts)): ?>
+                                        &bull; Last attempt: <strong><?= htmlspecialchars((string)$assessment_attempts[0]['score_percent']) ?>%</strong>
+                                        (<?= !empty($assessment_attempts[0]['passed']) ? 'Passed' : 'Not yet passed' ?>)
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <a href="<?= BASE_URL ?>/student/assessment/<?= (int)$lesson_assessment['id'] ?>" class="lms-btn-primary">
+                                <span><?= !empty($assessment_attempts) ? 'Retake / Review Quiz' : 'Start Knowledge Check' ?></span>
+                                <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Downloadable & External Resources -->
+                    <?php if (!empty($resources) && !empty($has_access)): ?>
+                        <div class="mt-5 pt-4 border-top">
+                            <h4 class="lms-subsection-heading">Lesson &amp; Course Resources</h4>
+                            <div class="d-flex flex-column gap-2">
+                                <?php foreach ($resources as $res): ?>
+                                    <a href="<?= BASE_URL ?>/student/resource/<?= (int)$res['id'] ?>" target="_blank" rel="noopener noreferrer" class="lesson-external-link m-0">
+                                        <span class="material-symbols-outlined" style="color:#f48221; font-size:20px;">
+                                            <?= ($res['resource_type'] === 'link') ? 'open_in_new' : 'download' ?>
+                                        </span>
+                                        <span class="ext-link-body">
+                                            <strong><?= htmlspecialchars((string)$res['title']) ?></strong>
+                                            <?php if (!empty($res['description'])): ?>
+                                                <span class="ext-link-desc"><?= htmlspecialchars((string)$res['description']) ?></span>
+                                            <?php endif; ?>
+                                        </span>
+                                    </a>
+                                <?php endforeach; ?>
                             </div>
                         </div>
-                        <a href="<?= BASE_URL ?>/student/assessment/<?= (int)$lesson_assessment['id'] ?>" class="lms-btn-primary">
-                            <span><?= !empty($assessment_attempts) ? 'Retake / Review Quiz' : 'Start Knowledge Check' ?></span>
-                            <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
-                        </a>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Downloadable & External Resources -->
-                <?php if (!empty($resources) && !empty($has_access)): ?>
-                    <div class="mt-4 pt-4 border-top">
-                        <h4 style="font-family:'Poppins',sans-serif; font-weight:700; font-size:1rem; color:#0f172a;">Lesson &amp; Course Resources</h4>
-                        <div class="d-flex flex-column gap-2 mt-2">
-                            <?php foreach ($resources as $res): ?>
-                                <a href="<?= BASE_URL ?>/student/resource/<?= (int)$res['id'] ?>" target="_blank" rel="noopener noreferrer" class="lesson-external-link m-0">
-                                    <span class="material-symbols-outlined" style="color:#f48221;">
-                                        <?= ($res['resource_type'] === 'link') ? 'open_in_new' : 'download' ?>
-                                    </span>
-                                    <span class="ext-link-body">
-                                        <strong><?= htmlspecialchars((string)$res['title']) ?></strong>
-                                        <?php if (!empty($res['description'])): ?>
-                                            <span class="ext-link-desc"><?= htmlspecialchars((string)$res['description']) ?></span>
-                                        <?php endif; ?>
-                                    </span>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Previous & Next Lesson Navigation -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-5 pt-4 border-top">
-                    <?php if (!empty($prev_lesson) && (!empty($has_access) || !empty($prev_lesson['is_preview']))): ?>
-                        <a href="<?= BASE_URL ?>/student/course/<?= rawurlencode($courseSlug) ?>/lesson/<?= rawurlencode((string)$prev_lesson['slug']) ?>" class="lms-btn-outline">
-                            <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
-                            <span>Previous: <?= htmlspecialchars(mb_strimwidth((string)$prev_lesson['title'], 0, 28, '…')) ?></span>
-                        </a>
-                    <?php else: ?>
-                        <span></span>
                     <?php endif; ?>
 
-                    <?php if (!empty($next_lesson) && (!empty($has_access) || !empty($next_lesson['is_preview']))): ?>
-                        <a href="<?= BASE_URL ?>/student/course/<?= rawurlencode($courseSlug) ?>/lesson/<?= rawurlencode((string)$next_lesson['slug']) ?>" class="lms-btn-dark">
-                            <span>Next: <?= htmlspecialchars(mb_strimwidth((string)$next_lesson['title'], 0, 28, '…')) ?></span>
-                            <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
-                        </a>
-                    <?php elseif (!empty($has_access)): ?>
-                        <a href="<?= BASE_URL ?>/student/dashboard" class="lms-btn-dark">
-                            <span>Return to Dashboard</span>
-                            <span class="material-symbols-outlined" style="font-size:18px;">check</span>
-                        </a>
-                    <?php endif; ?>
+                    <!-- Previous & Next Lesson Navigation -->
+                    <nav class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-5 pt-4 border-top" aria-label="Lesson pagination">
+                        <?php if (!empty($prev_lesson) && (!empty($has_access) || !empty($prev_lesson['is_preview']))): ?>
+                            <a href="<?= BASE_URL ?>/student/course/<?= rawurlencode($courseSlug) ?>/lesson/<?= rawurlencode((string)$prev_lesson['slug']) ?>" class="lms-btn-outline">
+                                <span class="material-symbols-outlined" style="font-size:18px;">arrow_back</span>
+                                <span>Previous: <?= htmlspecialchars(mb_strimwidth((string)$prev_lesson['title'], 0, 30, '…')) ?></span>
+                            </a>
+                        <?php else: ?>
+                            <span></span>
+                        <?php endif; ?>
+
+                        <?php if (!empty($next_lesson) && (!empty($has_access) || !empty($next_lesson['is_preview']))): ?>
+                            <a href="<?= BASE_URL ?>/student/course/<?= rawurlencode($courseSlug) ?>/lesson/<?= rawurlencode((string)$next_lesson['slug']) ?>" class="lms-btn-dark">
+                                <span>Next: <?= htmlspecialchars(mb_strimwidth((string)$next_lesson['title'], 0, 30, '…')) ?></span>
+                                <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>
+                            </a>
+                        <?php elseif (!empty($has_access)): ?>
+                            <a href="<?= BASE_URL ?>/student/dashboard" class="lms-btn-dark">
+                                <span>Return to Dashboard</span>
+                                <span class="material-symbols-outlined" style="font-size:18px;">check</span>
+                            </a>
+                        <?php endif; ?>
+                    </nav>
                 </div>
             </article>
         </div>
@@ -288,5 +333,27 @@ document.addEventListener('DOMContentLoaded', function () {
             persistActivityState();
         });
     });
+
+    // 3. Progressive fallback if CDN Alpine.js is blocked/offline
+    setTimeout(function () {
+        if (typeof window.Alpine === 'undefined') {
+            document.querySelectorAll('.lms-sidebar-module').forEach(function (mod) {
+                const btn = mod.querySelector('.lms-sidebar-mod-btn');
+                const body = mod.querySelector('.lms-sidebar-lessons');
+                const chev = mod.querySelector('.lms-sidebar-mod-chevron');
+                if (!btn || !body) return;
+                const isActiveMod = !!body.querySelector('.lms-player-lesson-link.active');
+                body.style.display = isActiveMod ? 'flex' : 'none';
+                btn.setAttribute('aria-expanded', isActiveMod ? 'true' : 'false');
+                if (chev) chev.style.transform = isActiveMod ? 'rotate(180deg)' : '';
+                btn.addEventListener('click', function () {
+                    const isOpen = body.style.display !== 'none';
+                    body.style.display = isOpen ? 'none' : 'flex';
+                    btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+                    if (chev) chev.style.transform = isOpen ? '' : 'rotate(180deg)';
+                });
+            });
+        }
+    }, 350);
 });
 </script>
