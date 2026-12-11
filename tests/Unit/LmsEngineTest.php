@@ -69,7 +69,10 @@ class LmsEngineTest extends TestCase
         $this->assertCount(6, $bySlug['data-analysis-foundations']['modules']);
         $this->assertCount(20, $bySlug['data-analysis-foundations']['glossary']);
 
-        $this->assertSame('starter_curriculum', $bySlug['web-development']['source']);
+        $this->assertSame('spidertech_odin_aligned', $bySlug['web-development']['source']);
+        $this->assertSame('Web Development Foundations', $bySlug['web-development']['name']);
+        $this->assertCount(8, $bySlug['web-development']['modules']);
+        $this->assertCount(24, $bySlug['web-development']['glossary']);
     }
 
     public function testRouterPreservesExistingTrainingRoutesAlongsideSlugRoute(): void

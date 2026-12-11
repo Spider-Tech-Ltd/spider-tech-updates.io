@@ -1,0 +1,896 @@
+/* ==========================================================================
+   Spider Tech Admin Operations Console — Learning Platform (LMS) UI Layer
+   Matches css/admin-custom.css tokens, Bootstrap 4 base, Poppins + Open Sans
+   ========================================================================== */
+
+/* Scoped Bootstrap 4 Compatibility & Utility Helpers */
+.lms-admin-page .fw-normal { font-weight: 400 !important; }
+.lms-admin-page .fw-semibold { font-weight: 600 !important; }
+.lms-admin-page .fw-bold { font-weight: 700 !important; }
+.lms-admin-page .text-decoration-none,
+.lms-admin-page .text-decoration-none:hover { text-decoration: none !important; }
+.lms-admin-page .text-end { text-align: right !important; }
+.lms-admin-page .min-w-0 { min-width: 0 !important; }
+.lms-admin-page .fs-12 { font-size: 12px !important; }
+.lms-admin-page .fs-14 { font-size: 14px !important; }
+.lms-admin-page .fs-15 { font-size: 15px !important; }
+.lms-admin-page .fs-16 { font-size: 16px !important; }
+.lms-admin-page .fs-18 { font-size: 18px !important; }
+.lms-admin-page .fs-20 { font-size: 20px !important; }
+.lms-admin-page .fs-22 { font-size: 22px !important; }
+.lms-admin-page .font-monospace { font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace !important; }
+
+/* Soft Status Tokens Extending admin-custom.css */
+.lms-admin-page .bg-soft-red { background: rgba(239, 68, 68, 0.09); }
+.lms-admin-page .text-red { color: #dc2626 !important; }
+.lms-admin-page .bg-soft-amber { background: rgba(245, 158, 11, 0.1); }
+.lms-admin-page .text-amber { color: #d97706 !important; }
+.lms-admin-page .badge-soft-red {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+    border-color: rgba(239, 68, 68, 0.24);
+}
+.lms-admin-page .badge-soft-amber {
+    background: rgba(245, 158, 11, 0.1);
+    color: #b45309;
+    border-color: rgba(245, 158, 11, 0.28);
+}
+.lms-admin-page .badge-soft-green {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+/* Spider Tech Outline & Secondary Action Buttons */
+.lms-admin-page .btn-outline-custom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 50px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    color: var(--text-body);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.81rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+.lms-admin-page .btn-outline-custom:hover {
+    border-color: var(--primary-orange);
+    color: var(--primary-orange) !important;
+    background: rgba(244, 130, 33, 0.06);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(244, 130, 33, 0.14);
+}
+.lms-admin-page .btn-outline-custom .material-symbols-outlined {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.lms-admin-page .lms-btn-compact {
+    padding: 5px 12px !important;
+    font-size: 0.77rem !important;
+    border-radius: 50px !important;
+}
+.lms-admin-page .lms-btn-compact .material-symbols-outlined {
+    font-size: 15px !important;
+}
+
+/* Branded Flash Alert Banners */
+.lms-admin-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-subtle);
+}
+.lms-admin-alert-main {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+.lms-admin-alert-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.lms-admin-alert-icon .material-symbols-outlined {
+    font-size: 18px;
+}
+.lms-admin-alert.is-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+.lms-admin-alert.is-success .lms-admin-alert-icon {
+    background: rgba(16, 185, 129, 0.16);
+    color: #059669;
+}
+.lms-admin-alert.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+.lms-admin-alert.is-error .lms-admin-alert-icon {
+    background: rgba(239, 68, 68, 0.14);
+    color: #dc2626;
+}
+.lms-admin-alert-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    opacity: 0.65;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.lms-admin-alert-close:hover {
+    opacity: 1;
+    background: rgba(15, 23, 42, 0.06);
+}
+
+/* Custom Styled Form Select (Replaces Bootstrap 5 form-select) */
+.lms-select-custom {
+    width: 100%;
+    padding: 9px 36px 9px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.87rem;
+    color: var(--text-main);
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 12px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    line-height: 1.45;
+}
+.lms-select-custom:hover {
+    border-color: #cbd5e1;
+}
+.lms-select-custom:focus {
+    border-color: var(--primary-orange);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(244, 130, 33, 0.12);
+}
+
+/* Inline Color-Coded Status Pill Select */
+.lms-status-select {
+    display: inline-block;
+    width: auto;
+    min-width: 118px;
+    padding: 5px 28px 5px 12px;
+    border-radius: 50px;
+    border: 1px solid var(--border-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 11px 11px;
+    transition: all 0.18s ease;
+}
+.lms-status-select:focus {
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(244, 130, 33, 0.14);
+}
+.lms-status-select option {
+    background: #ffffff;
+    color: var(--text-main);
+    font-weight: 500;
+}
+.lms-status-select--published,
+.lms-status-select--completed {
+    background-color: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.28);
+    color: #059669;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23059669' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.lms-status-select--active {
+    background-color: rgba(244, 130, 33, 0.1);
+    border-color: rgba(244, 130, 33, 0.3);
+    color: #c25e00;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23c25e00' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.lms-status-select--draft,
+.lms-status-select--pending {
+    background-color: rgba(245, 158, 11, 0.11);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #b45309;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23b45309' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.lms-status-select--archived {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #475569;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23475569' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.lms-status-select--cancelled {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.28);
+    color: #dc2626;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23dc2626' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Form Switch Refinement inside LMS Pages */
+.lms-admin-page .form-switch-custom input {
+    -webkit-appearance: none;
+    flex-shrink: 0;
+}
+
+.lms-settings-toggles {
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 4px 14px;
+}
+.lms-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+.lms-toggle-row:last-child {
+    border-bottom: none;
+}
+.lms-toggle-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.25;
+}
+.lms-toggle-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+/* Course Cover & Identity in Tables */
+.lms-course-thumb {
+    width: 58px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.lms-course-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.lms-course-thumb-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(244, 130, 33, 0.1), rgba(15, 23, 42, 0.04));
+    color: var(--primary-orange);
+}
+.lms-course-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.3;
+}
+.lms-course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+.lms-slug-code {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 5px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.7rem;
+}
+.lms-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 50px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+/* Structured Metric Chips */
+.lms-metrics-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.lms-metric-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-body);
+    white-space: nowrap;
+}
+.lms-metric-chip .material-symbols-outlined {
+    font-size: 14px;
+    color: var(--primary-orange);
+}
+
+/* Progress Bar (Enrollments) */
+.lms-progress-wrap {
+    min-width: 112px;
+}
+.lms-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 5px;
+}
+.lms-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 50px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+.lms-progress-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #f48221 0%, #fb923c 100%);
+    transition: width 0.25s ease;
+}
+.lms-progress-fill.is-complete {
+    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+}
+
+/* Certificate & Payment Chips */
+.lms-cert-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 50px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.24);
+    color: #059669 !important;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+}
+.lms-cert-pill:hover {
+    background: rgba(16, 185, 129, 0.18);
+}
+.lms-cert-pill .material-symbols-outlined {
+    font-size: 13px;
+}
+.lms-ref-chip {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.69rem;
+}
+
+/* Card Header Icon Title */
+.lms-card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+.lms-card-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(244, 130, 33, 0.1);
+    color: var(--primary-orange);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.lms-card-icon .material-symbols-outlined {
+    font-size: 17px;
+}
+
+/* Branded Collapsible Disclosure Panels (Replaces <details><summary>) */
+.lms-collapsible-card {
+    margin-top: 6px;
+}
+.lms-collapsible-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    color: var(--text-main);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.81rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+}
+.lms-collapsible-trigger:hover,
+.lms-collapsible-trigger.is-open {
+    border-style: solid;
+    border-color: rgba(244, 130, 33, 0.45);
+    background: rgba(244, 130, 33, 0.05);
+    color: var(--primary-orange);
+}
+.lms-collapsible-trigger-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.lms-collapsible-plus {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(244, 130, 33, 0.12);
+    color: var(--primary-orange);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.lms-collapsible-plus .material-symbols-outlined {
+    font-size: 16px;
+}
+.lms-collapsible-chevron {
+    color: var(--text-muted);
+    transition: transform 0.2s ease;
+    font-size: 18px !important;
+}
+.lms-collapsible-trigger.is-open .lms-collapsible-chevron {
+    transform: rotate(180deg);
+    color: var(--primary-orange);
+}
+.lms-collapsible-body {
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+}
+.lms-collapsible-body.lms-fallback-hidden {
+    display: none;
+}
+
+/* Branded File Upload Dropzone */
+.lms-file-dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    padding: 16px 14px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    margin-bottom: 0;
+}
+.lms-file-dropzone:hover {
+    border-color: var(--primary-orange);
+    background: rgba(244, 130, 33, 0.04);
+}
+.lms-file-dropzone input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.lms-file-dropzone-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(244, 130, 33, 0.1);
+    color: var(--primary-orange);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.lms-file-dropzone-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.lms-file-dropzone-hint {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+.lms-file-selected-name {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    padding: 3px 10px;
+    border-radius: 50px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    color: #059669;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    max-width: 100%;
+    word-break: break-all;
+}
+.lms-file-selected-name.has-file {
+    display: inline-flex;
+}
+
+/* Curriculum Module, Lesson & Resource Rows */
+.lms-module-header {
+    padding: 14px 18px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.lms-order-badge {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 8px;
+    background: rgba(244, 130, 33, 0.12);
+    border: 1px solid rgba(244, 130, 33, 0.25);
+    color: #c25e00;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.lms-lesson-list,
+.lms-resource-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.lms-lesson-row,
+.lms-resource-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.lms-lesson-row:hover,
+.lms-resource-row:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.lms-lesson-type-icon,
+.lms-resource-type-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.lms-lesson-type-icon .material-symbols-outlined,
+.lms-resource-type-icon .material-symbols-outlined {
+    font-size: 18px;
+}
+.lms-type-text { background: rgba(59, 130, 246, 0.09); color: #2563eb; }
+.lms-type-video { background: rgba(244, 130, 33, 0.1); color: #ea580c; }
+.lms-type-interactive { background: rgba(139, 92, 246, 0.1); color: #7c3aed; }
+.lms-type-assessment { background: rgba(16, 185, 129, 0.1); color: #059669; }
+.lms-type-resource { background: rgba(14, 165, 233, 0.1); color: #0284c7; }
+.lms-type-assignment { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+
+/* Assessments & Question Cards */
+.lms-question-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.lms-question-card {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 14px 16px;
+}
+.lms-question-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.lms-question-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: var(--text-main);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.lms-question-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.4;
+}
+.lms-options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
+}
+.lms-option-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.8rem;
+    color: var(--text-body);
+}
+.lms-option-item.is-correct {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+    font-weight: 600;
+}
+.lms-option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.lms-option-item.is-correct .lms-option-letter {
+    background: #10b981;
+    color: #ffffff;
+}
+.lms-question-explanation {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    font-size: 0.77rem;
+    color: #92400e;
+    line-height: 1.45;
+}
+.lms-question-explanation .material-symbols-outlined {
+    font-size: 16px;
+    color: #d97706;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Audit Logs Chips & Category Filters */
+.lms-audit-filter-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.lms-filter-pill {
+    padding: 6px 13px;
+    border-radius: 50px;
+    border: 1px solid var(--border-color);
+    background: #ffffff;
+    color: var(--text-muted);
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+.lms-filter-pill:hover {
+    border-color: #cbd5e1;
+    color: var(--text-main);
+    background: #f8fafc;
+}
+.lms-filter-pill.active {
+    background: rgba(244, 130, 33, 0.1);
+    border-color: rgba(244, 130, 33, 0.35);
+    color: var(--primary-orange);
+}
+.lms-audit-details-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 340px;
+}
+.lms-audit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.72rem;
+    color: var(--text-body);
+    max-width: 100%;
+    word-break: break-word;
+}
+.lms-audit-chip-key {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+.lms-ip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.73rem;
+    font-weight: 500;
+}
+
+/* Branded Empty State */
+.lms-empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+.lms-empty-state-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: rgba(244, 130, 33, 0.09);
+    border: 1px solid rgba(244, 130, 33, 0.2);
+    color: var(--primary-orange);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+.lms-empty-state-icon .material-symbols-outlined {
+    font-size: 28px;
+}
+.lms-empty-state h5 {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+}
+.lms-empty-state p {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+/* Vanilla Fallback Support When Alpine CDN Is Unavailable */
+.lms-admin-page .custom-dropdown.lms-dd-open .custom-dropdown-menu {
+    display: flex !important;
+}
+.lms-admin-page .custom-dropdown.lms-dd-open .dropdown-chevron {
+    transform: rotate(180deg);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .lms-admin-page .table-toolbar {
+        padding: 14px;
+    }
+    .lms-admin-page .search-bar-integrated {
+        width: 100%;
+    }
+    .lms-admin-page .table-toolbar-left,
+    .lms-admin-page .table-toolbar-right {
+        width: 100%;
+    }
+    .lms-module-header {
+        flex-direction: column;
+    }
+}

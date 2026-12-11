@@ -25,9 +25,28 @@ class AdminLmsController extends AdminBaseController
     {
         $this->requireRole(['Super Admin', 'Admin', 'Editor', 'Moderator']);
 
-        $statusFilter = trim((string)($_GET['status'] ?? 'all'));
+        $rawStatus = trim((string)($_GET['status'] ?? 'all'));
+        $statusFilter = in_array($rawStatus, ['all', 'published', 'draft', 'archived'], true) ? $rawStatus : 'all';
         $search = trim((string)($_GET['q'] ?? ''));
         $courses = $this->courseModel->getAllCoursesForAdmin($statusFilter, $search);
+
+        $allCourses = ($statusFilter === 'all' && $search === '')
+            ? $courses
+            : $this->courseModel->getAllCoursesForAdmin('all', '');
+
+        $courseStats = [
+            'total_courses'     => count($allCourses),
+            'published_courses' => 0,
+            'total_lessons'     => 0,
+            'active_learners'   => 0,
+        ];
+        foreach ($allCourses as $c) {
+            if (($c['course_status'] ?? 'published') === 'published') {
+                $courseStats['published_courses']++;
+            }
+            $courseStats['total_lessons'] += (int)($c['lesson_count'] ?? 0);
+            $courseStats['active_learners'] += (int)($c['active_learners'] ?? 0);
+        }
 
         $flashSuccess = $_SESSION['admin_lms_success'] ?? '';
         $flashError   = $_SESSION['admin_lms_error'] ?? '';
@@ -35,6 +54,7 @@ class AdminLmsController extends AdminBaseController
 
         $this->renderAdmin('lms_courses', [
             'courses'        => $courses,
+            'stats'          => $courseStats,
             'current_status' => $statusFilter,
             'search_query'   => $search,
             'flash_success'  => $flashSuccess,
@@ -520,11 +540,36 @@ class AdminLmsController extends AdminBaseController
         $this->requireRole(['Super Admin', 'Admin', 'Editor', 'Moderator']);
 
         $courseFilter = isset($_GET['course']) && ctype_digit((string)$_GET['course']) ? (int)$_GET['course'] : null;
-        $statusFilter = trim((string)($_GET['status'] ?? 'all'));
+        $rawStatus = trim((string)($_GET['status'] ?? 'all'));
+        $statusFilter = in_array($rawStatus, ['all', 'active', 'completed', 'pending', 'cancelled'], true) ? $rawStatus : 'all';
         $search = trim((string)($_GET['q'] ?? ''));
 
         $enrollments = $this->enrollmentModel->getAdminEnrollments($courseFilter, $statusFilter, $search);
         $courses = $this->courseModel->getAllCoursesForAdmin('all', '');
+
+        $allEnrollments = ($courseFilter === null && $statusFilter === 'all' && $search === '')
+            ? $enrollments
+            : $this->enrollmentModel->getAdminEnrollments(null, 'all', '');
+
+        $enrollmentStats = [
+            'total_enrollments'     => count($allEnrollments),
+            'active_learners'       => 0,
+            'completed_courses'     => 0,
+            'verified_revenue_kobo' => 0,
+            'paid_count'            => 0,
+        ];
+        foreach ($allEnrollments as $enr) {
+            $st = (string)($enr['enrollment_status'] ?? '');
+            if ($st === 'active') {
+                $enrollmentStats['active_learners']++;
+            } elseif ($st === 'completed') {
+                $enrollmentStats['completed_courses']++;
+            }
+            if (($enr['payment_status'] ?? '') === 'success') {
+                $enrollmentStats['verified_revenue_kobo'] += (int)($enr['amount_paid'] ?? 0);
+                $enrollmentStats['paid_count']++;
+            }
+        }
 
         $flashSuccess = $_SESSION['admin_lms_success'] ?? '';
         $flashError   = $_SESSION['admin_lms_error'] ?? '';
@@ -532,6 +577,7 @@ class AdminLmsController extends AdminBaseController
 
         $this->renderAdmin('lms_enrollments', [
             'enrollments'    => $enrollments,
+            'stats'          => $enrollmentStats,
             'courses'        => $courses,
             'current_course' => $courseFilter,
             'current_status' => $statusFilter,

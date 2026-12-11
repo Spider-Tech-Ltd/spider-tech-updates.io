@@ -206,7 +206,7 @@ class EnrollmentModel
                 SELECT ce.*,
                        t.training_name, t.slug AS course_slug, t.training_image, t.skill_level, t.duration_label, t.learning_format, t.certificate_enabled,
                        (SELECT COUNT(*) FROM course_lessons cl WHERE cl.course_id = ce.course_id AND cl.is_published = 1) AS total_lessons,
-                       (SELECT COUNT(*) FROM lesson_progress lp WHERE lp.enrollment_id = ce.id AND lp.status = 'completed') AS completed_lessons,
+                       (SELECT COUNT(*) FROM lesson_progress lp JOIN course_lessons clp ON clp.id = lp.lesson_id AND clp.is_published = 1 WHERE lp.enrollment_id = ce.id AND lp.status = 'completed') AS completed_lessons,
                        (SELECT slug FROM course_lessons cl2 WHERE cl2.id = ce.last_lesson_id LIMIT 1) AS last_lesson_slug,
                        cc.certificate_code, cc.issued_at AS certificate_issued_at
                 FROM course_enrollments ce

@@ -66,44 +66,93 @@ if (!function_exists('truncateTrainingDescWordAware')) {
 
         <!-- Course Catalogue Filter & Learner Portal Toolbar -->
         <?php
-            $activeMode  = $filters['mode'] ?? 'all';
-            $activeLevel = $filters['level'] ?? 'all';
-            $activeQuery = $filters['q'] ?? '';
+            $activeMode  = (string)($filters['mode'] ?? 'all');
+            $activeLevel = (string)($filters['level'] ?? 'all');
+            $activeQuery = (string)($filters['q'] ?? '');
+            $hasActiveFilters = ($activeMode !== 'all' || $activeLevel !== 'all' || $activeQuery !== '');
+
+            $buildCatalogueUrl = static function (array $overrides = []) use ($activeMode, $activeLevel, $activeQuery): string {
+                $params = [
+                    'mode'  => array_key_exists('mode', $overrides) ? $overrides['mode'] : $activeMode,
+                    'level' => array_key_exists('level', $overrides) ? $overrides['level'] : $activeLevel,
+                    'q'     => array_key_exists('q', $overrides) ? $overrides['q'] : $activeQuery,
+                ];
+                $query = [];
+                if ($params['mode'] !== '' && $params['mode'] !== 'all') {
+                    $query['mode'] = $params['mode'];
+                }
+                if ($params['level'] !== '' && $params['level'] !== 'all') {
+                    $query['level'] = $params['level'];
+                }
+                if ($params['q'] !== '') {
+                    $query['q'] = $params['q'];
+                }
+                return BASE_URL . '/trainings' . (!empty($query) ? '?' . http_build_query($query) : '');
+            };
         ?>
         <div class="lms-catalogue-toolbar">
-            <div class="lms-filter-tabs" role="tablist" aria-label="Course format filter">
-                <a href="<?= BASE_URL ?>/trainings<?= $activeLevel !== 'all' ? '?level=' . urlencode($activeLevel) : '' ?>" class="lms-filter-pill <?= $activeMode === 'all' ? 'active' : '' ?>">All Programs</a>
-                <a href="<?= BASE_URL ?>/trainings?mode=online<?= $activeLevel !== 'all' ? '&level=' . urlencode($activeLevel) : '' ?>" class="lms-filter-pill <?= $activeMode === 'online' ? 'active' : '' ?>">Online Courses</a>
-                <a href="<?= BASE_URL ?>/trainings?mode=cohort<?= $activeLevel !== 'all' ? '&level=' . urlencode($activeLevel) : '' ?>" class="lms-filter-pill <?= $activeMode === 'cohort' ? 'active' : '' ?>">Cohort Workshops</a>
+            <div class="lms-toolbar-top">
+                <div class="lms-filter-tabs" role="tablist" aria-label="Course format filter">
+                    <a href="<?= htmlspecialchars($buildCatalogueUrl(['mode' => 'all']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" class="lms-filter-pill <?= $activeMode === 'all' ? 'active' : '' ?>">All Programs</a>
+                    <a href="<?= htmlspecialchars($buildCatalogueUrl(['mode' => 'online']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" class="lms-filter-pill <?= $activeMode === 'online' ? 'active' : '' ?>">Online Courses</a>
+                    <a href="<?= htmlspecialchars($buildCatalogueUrl(['mode' => 'cohort']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" class="lms-filter-pill <?= $activeMode === 'cohort' ? 'active' : '' ?>">Cohort Workshops</a>
+                </div>
+
+                <div class="lms-toolbar-cta">
+                    <?php if (!empty($is_learner_logged_in)): ?>
+                        <a href="<?= BASE_URL ?>/student/dashboard" class="lms-btn-primary" style="padding: 9px 18px;">
+                            <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">school</span>
+                            <span>My Learning</span>
+                        </a>
+                    <?php else: ?>
+                        <a href="<?= BASE_URL ?>/student/login" class="lms-btn-outline" style="padding: 9px 16px;">
+                            <span class="material-symbols-outlined" style="font-size:18px;" aria-hidden="true">login</span>
+                            <span>Student Sign In</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
             </div>
 
-            <form method="GET" action="<?= BASE_URL ?>/trainings" class="lms-search-group m-0">
+            <form method="GET" action="<?= BASE_URL ?>/trainings" class="lms-search-group m-0" role="search" aria-label="Filter training programs">
                 <?php if ($activeMode !== 'all'): ?>
-                    <input type="hidden" name="mode" value="<?= htmlspecialchars($activeMode) ?>">
+                    <input type="hidden" name="mode" value="<?= htmlspecialchars($activeMode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                 <?php endif; ?>
+
+                <div class="lms-search-field">
+                    <span class="material-symbols-outlined lms-search-icon" aria-hidden="true">search</span>
+                    <input type="search"
+                           name="q"
+                           value="<?= htmlspecialchars($activeQuery, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                           class="lms-search-input"
+                           placeholder="Search courses, skills, or topics..."
+                           aria-label="Search courses">
+                    <?php if ($activeQuery !== ''): ?>
+                        <a href="<?= htmlspecialchars($buildCatalogueUrl(['q' => '']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
+                           class="lms-search-clear"
+                           aria-label="Clear search query"
+                           title="Clear search">
+                            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+
                 <select name="level" class="lms-select-input" aria-label="Filter by skill level" onchange="this.form.submit()">
                     <option value="all" <?= $activeLevel === 'all' ? 'selected' : '' ?>>All Skill Levels</option>
                     <option value="Beginner" <?= $activeLevel === 'Beginner' ? 'selected' : '' ?>>Beginner</option>
                     <option value="Intermediate" <?= $activeLevel === 'Intermediate' ? 'selected' : '' ?>>Intermediate</option>
                     <option value="Advanced" <?= $activeLevel === 'Advanced' ? 'selected' : '' ?>>Advanced</option>
                 </select>
-                <input type="search" name="q" value="<?= htmlspecialchars($activeQuery) ?>" class="lms-search-input" placeholder="Search courses..." aria-label="Search courses">
-                <button type="submit" class="lms-btn-dark" style="padding: 8px 14px;">Filter</button>
-                <?php if (!empty($is_learner_logged_in)): ?>
-                    <a href="<?= BASE_URL ?>/student/dashboard" class="lms-btn-primary" style="padding: 8px 16px;">
-                        <span class="material-symbols-outlined" style="font-size:17px;">school</span>
-                        <span>My Learning</span>
-                    </a>
-                <?php else: ?>
-                    <a href="<?= BASE_URL ?>/student/login" class="lms-btn-outline" style="padding: 8px 14px;">
-                        <span class="material-symbols-outlined" style="font-size:17px;">login</span>
-                        <span>Student Sign In</span>
-                    </a>
-                <?php endif; ?>
+
+                <div class="lms-search-actions">
+                    <button type="submit" class="lms-btn-dark lms-filter-submit">Filter</button>
+                    <?php if ($hasActiveFilters): ?>
+                        <a href="<?= BASE_URL ?>/trainings" class="lms-filter-reset">Reset</a>
+                    <?php endif; ?>
+                </div>
             </form>
         </div>
 
-        <div class="row g-4">
+        <div class="row">
             <?php if (!empty($trainings)): ?>
                 <?php foreach ($trainings as $index => $training):
                     $isFeatured = ($index === 0);

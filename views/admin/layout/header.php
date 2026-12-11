@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/admin-custom.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/admin-lms.css">
     <script src="<?= BASE_URL ?>/js/jquery.min.js"></script>
     <script defer src="https://unpkg.com/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
@@ -36,7 +37,30 @@
                 <div class="admin-breadcrumb">
                     <span class="breadcrumb-item">Admin</span>
                     <span class="breadcrumb-sep">/</span>
-                    <span class="breadcrumb-item active"><?= ucfirst(explode('/', $_GET['url'] ?? 'dashboard')[1] ?? 'dashboard') ?></span>
+                    <?php
+                        $adminUrlParts = explode('/', trim((string)($_GET['url'] ?? 'admin/dashboard'), '/'));
+                        $adminSection = $adminUrlParts[1] ?? 'dashboard';
+                        if ($adminSection === 'lms') {
+                            $lmsSub = $adminUrlParts[2] ?? 'courses';
+                            $lmsAction = $adminUrlParts[4] ?? '';
+                            if ($lmsSub === 'courses') {
+                                $breadcrumbLabel = 'Online Courses';
+                            } elseif ($lmsSub === 'course' && $lmsAction === 'curriculum') {
+                                $breadcrumbLabel = 'Curriculum Studio';
+                            } elseif ($lmsSub === 'course' && $lmsAction === 'assessments') {
+                                $breadcrumbLabel = 'Assessments';
+                            } elseif ($lmsSub === 'enrollments') {
+                                $breadcrumbLabel = 'Enrollments';
+                            } elseif ($lmsSub === 'audit-logs') {
+                                $breadcrumbLabel = 'Audit Logs';
+                            } else {
+                                $breadcrumbLabel = 'Learning Platform';
+                            }
+                        } else {
+                            $breadcrumbLabel = ucfirst($adminSection);
+                        }
+                    ?>
+                    <span class="breadcrumb-item active"><?= htmlspecialchars($breadcrumbLabel) ?></span>
                 </div>
             </div>
 

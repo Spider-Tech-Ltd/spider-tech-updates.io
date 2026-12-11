@@ -102,7 +102,7 @@
                 </a>
             </div>
 
-            <div class="row g-4">
+            <div class="row">
                 <div class="col-lg-8">
                     <div class="project_screen">
                         <?php if ($hasDetailImg): ?>
@@ -216,7 +216,7 @@
                         $hasActiveEnrollment = !empty($learner_enrollment) && in_array($learner_enrollment['enrollment_status'] ?? '', ['active', 'completed'], true);
                     ?>
                     <div class="lms-curriculum-card">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="lms-curriculum-header">
                             <h3 class="lms-section-heading mb-0">
                                 <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
                                 <span>Course Curriculum</span>
@@ -261,11 +261,11 @@
                                         <span class="material-symbols-outlined" aria-hidden="true"><?= $lIcon ?></span>
                                         <div>
                                             <?php if ($lessonHref !== null): ?>
-                                                <a href="<?= htmlspecialchars($lessonHref) ?>" class="text-dark fw-semibold text-decoration-none">
-                                                    <?= htmlspecialchars((string)$les['title']) ?>
+                                                <a href="<?= htmlspecialchars($lessonHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" class="lms-lesson-title-link">
+                                                    <?= htmlspecialchars((string)$les['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                                                 </a>
                                             <?php else: ?>
-                                                <span><?= htmlspecialchars((string)$les['title']) ?></span>
+                                                <span><?= htmlspecialchars((string)$les['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -286,39 +286,9 @@
                         <?php endforeach; ?>
                     </div>
                     <?php endif; ?>
-
-                    <?php if (!empty($course_glossary)): ?>
-                    <div class="lms-glossary-card" x-data="{ showGlossary: false }">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <h3 class="lms-section-heading mb-0">
-                                <span class="material-symbols-outlined" aria-hidden="true">dictionary</span>
-                                <span>Course Glossary (<?= count($course_glossary) ?> Terms)</span>
-                            </h3>
-                            <button type="button" class="lms-btn-outline" @click="showGlossary = !showGlossary" x-text="showGlossary ? 'Hide Glossary' : 'Inspect Terms'"></button>
-                        </div>
-                        <div x-show="showGlossary" x-collapse class="mt-3">
-                            <div class="lesson-table-wrap">
-                                <table class="lesson-block-table">
-                                    <thead>
-                                        <tr><th>Term</th><th>Category</th><th>Definition</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($course_glossary as $g): ?>
-                                            <tr>
-                                                <td><strong><?= htmlspecialchars((string)($g['term'] ?? '')) ?></strong></td>
-                                                <td><?= htmlspecialchars((string)($g['category'] ?? '')) ?></td>
-                                                <td><?= htmlspecialchars((string)($g['definition'] ?? '')) ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                    <?php endif; ?>
                 </div>
 
-                <div class="col-lg-4">
+                <div class="col-lg-4 mt-4 mt-lg-0">
                     <div class="sidebar-card">
                         <div class="sidebar-header">
                             <span class="sidebar-badge">Enrollment Details</span>
@@ -392,19 +362,19 @@
                         ?>
 
                         <?php if ($isOnlineCourse): ?>
-                            <div class="p-3 rounded-3 mb-3" style="background:#f8fafc; border:1px solid #e2e8f0;">
+                            <div class="lms-sidebar-meta-box">
                                 <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:0.8rem;">
                                     <span class="text-muted">Skill Level</span>
-                                    <strong class="text-dark"><?= htmlspecialchars((string)($training['skill_level'] ?? 'Beginner')) ?></strong>
+                                    <strong class="text-dark"><?= htmlspecialchars((string)($training['skill_level'] ?? 'Beginner'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center mb-1" style="font-size:0.8rem;">
                                     <span class="text-muted">Format</span>
-                                    <strong class="text-dark"><?= htmlspecialchars((string)($training['learning_format'] ?? 'Self-Paced Online')) ?></strong>
+                                    <strong class="text-dark"><?= htmlspecialchars((string)($training['learning_format'] ?? 'Self-Paced Online'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
                                 </div>
                                 <?php if (!empty($training['duration_label'])): ?>
                                 <div class="d-flex justify-content-between align-items-center" style="font-size:0.8rem;">
                                     <span class="text-muted">Duration</span>
-                                    <strong class="text-dark"><?= htmlspecialchars((string)$training['duration_label']) ?></strong>
+                                    <strong class="text-dark"><?= htmlspecialchars((string)$training['duration_label'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
                                 </div>
                                 <?php endif; ?>
                             </div>
@@ -412,8 +382,8 @@
                             <?php if ($hasActiveEnrollment): ?>
                                 <div class="mb-3">
                                     <div class="d-flex justify-content-between small mb-1">
-                                        <span class="fw-semibold text-success">Enrolled</span>
-                                        <span class="fw-bold"><?= (int)($learner_enrollment['progress_percent'] ?? 0) ?>%</span>
+                                        <span class="font-weight-bold text-success">Enrolled</span>
+                                        <span class="font-weight-bold"><?= (int)($learner_enrollment['progress_percent'] ?? 0) ?>%</span>
                                     </div>
                                     <div class="lms-progress-track">
                                         <div class="lms-progress-fill" style="width: <?= (int)($learner_enrollment['progress_percent'] ?? 0) ?>%;"></div>
@@ -477,8 +447,8 @@
                             <div class="registration-closed-box">
                                 <span class="material-symbols-outlined">event_upcoming</span>
                                 <div>
-                                    <div class="fw-600"><?= htmlspecialchars($upcoming_cohort['cohort_name']) ?></div>
-                                    <span class="fs-085 text-muted">Registration opens soon. Classes begin <?= date('M d, Y', strtotime($upcoming_cohort['start_date'])) ?>.</span>
+                                    <div class="font-weight-bold"><?= htmlspecialchars($upcoming_cohort['cohort_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
+                                    <span class="small text-muted">Registration opens soon. Classes begin <?= date('M d, Y', strtotime($upcoming_cohort['start_date'])) ?>.</span>
                                 </div>
                             </div>
                         <?php else: ?>

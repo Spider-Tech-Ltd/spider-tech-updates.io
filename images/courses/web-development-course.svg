@@ -25,6 +25,6 @@
     <path d="M175 90 L210 118 L175 146" fill="none" stroke="#f48221" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     <line x1="152" y1="82" x2="128" y2="154" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
   </g>
-  <text x="400" y="388" text-anchor="middle" fill="#ffffff" font-family="Poppins,Segoe UI,Arial,sans-serif" font-size="30" font-weight="700">Web Development</text>
-  <text x="400" y="422" text-anchor="middle" fill="#f48221" font-family="Poppins,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" letter-spacing="2">SPIDER TECHNOLOGIES · FULL-STACK TRACK</text>
+  <text x="400" y="388" text-anchor="middle" fill="#ffffff" font-family="Poppins,Segoe UI,Arial,sans-serif" font-size="30" font-weight="700">Web Development Foundations</text>
+  <text x="400" y="422" text-anchor="middle" fill="#f48221" font-family="Poppins,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" letter-spacing="2">SPIDER TECHNOLOGIES · FOUNDATIONS TRACK</text>
 </svg>

@@ -3,8 +3,8 @@
 
 <section class="page-header">
     <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
-            <div>
+        <div class="lms-page-header-inner">
+            <div class="lms-page-header-copy">
                 <h1 class="page-title">Learner <span>Dashboard</span></h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb-custom">
@@ -14,7 +14,7 @@
                     </ol>
                 </nav>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <div class="lms-page-header-actions">
                 <a href="<?= BASE_URL ?>/trainings" class="lms-btn-primary">
                     <span class="material-symbols-outlined" style="font-size:18px;">explore</span>
                     <span>Browse Courses</span>
@@ -38,19 +38,19 @@
         <?php endif; ?>
 
         <!-- Learner Profile Banner -->
-        <div class="bg-white border rounded-4 p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3" style="border-color:#e2e8f0 !important;">
-            <div class="d-flex align-items-center gap-3">
-                <div class="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold" style="width:52px; height:52px; background:#110f0d; font-family:'Poppins',sans-serif; font-size:1.15rem;">
-                    <?= htmlspecialchars(strtoupper(substr((string)($member['name'] ?? 'L'), 0, 2))) ?>
+        <div class="lms-profile-banner">
+            <div class="lms-profile-identity">
+                <div class="lms-profile-avatar" aria-hidden="true">
+                    <?= htmlspecialchars(strtoupper(substr((string)($member['name'] ?? 'L'), 0, 2)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                 </div>
-                <div>
-                    <h2 class="mb-0" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:1.25rem; color:#0f172a;">
-                        <?= htmlspecialchars((string)($member['name'] ?? 'Learner')) ?>
+                <div class="lms-profile-meta">
+                    <h2 class="lms-profile-name">
+                        <?= htmlspecialchars((string)($member['name'] ?? 'Learner'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                     </h2>
-                    <div class="text-muted" style="font-size:0.86rem;"><?= htmlspecialchars((string)($member['email'] ?? '')) ?></div>
+                    <div class="lms-profile-email"><?= htmlspecialchars((string)($member['email'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
                 </div>
             </div>
-            <div class="d-flex gap-2">
+            <div class="lms-profile-actions">
                 <a href="<?= BASE_URL ?>/forum/profile" class="lms-btn-outline">Edit Profile</a>
             </div>
         </div>
@@ -87,7 +87,7 @@
             </h3>
 
             <?php if (!empty($enrollments)): ?>
-                <div class="row g-4">
+                <div class="row">
                     <?php foreach ($enrollments as $enr):
                         $status = (string)$enr['enrollment_status'];
                         $pct = (int)($enr['progress_percent'] ?? 0);
@@ -95,18 +95,21 @@
                         $resumeUrl = !empty($enr['last_lesson_slug'])
                             ? BASE_URL . '/student/course/' . rawurlencode($slug) . '/lesson/' . rawurlencode((string)$enr['last_lesson_slug'])
                             : BASE_URL . '/student/course/' . rawurlencode($slug);
+                        $badgeStatusClass = $status === 'completed'
+                            ? 'is-completed'
+                            : ($status === 'active' ? 'is-active' : 'is-pending');
                     ?>
-                    <div class="col-lg-4 col-md-6">
+                    <div class="col-lg-4 col-md-6 mb-4">
                         <div class="lms-course-enroll-card">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge <?= $status === 'completed' ? 'bg-success' : ($status === 'active' ? 'bg-dark' : 'bg-warning text-dark') ?>" style="font-size:0.72rem; text-transform:uppercase;">
-                                    <?= htmlspecialchars($status) ?>
+                                <span class="lms-badge <?= $badgeStatusClass ?>">
+                                    <?= htmlspecialchars($status, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                                 </span>
-                                <span class="small text-muted"><?= htmlspecialchars((string)($enr['skill_level'] ?? 'Beginner')) ?></span>
+                                <span class="small text-muted"><?= htmlspecialchars((string)($enr['skill_level'] ?? 'Beginner'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
                             </div>
 
                             <h4 class="mb-2" style="font-family:'Poppins',sans-serif; font-weight:700; font-size:1.05rem; color:#0f172a;">
-                                <?= htmlspecialchars((string)$enr['training_name']) ?>
+                                <?= htmlspecialchars((string)$enr['training_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                             </h4>
 
                             <div class="small text-muted mb-3">
@@ -123,21 +126,21 @@
                                 </div>
                             </div>
 
-                            <div class="mt-auto d-flex flex-column gap-2 pt-2">
+                            <div class="lms-enroll-actions">
                                 <?php if (in_array($status, ['active', 'completed'], true)): ?>
-                                    <a href="<?= htmlspecialchars($resumeUrl) ?>" class="lms-btn-primary w-100">
+                                    <a href="<?= htmlspecialchars($resumeUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" class="lms-btn-primary w-100">
                                         <span><?= $pct > 0 ? 'Continue Learning' : 'Start Course' ?></span>
                                         <span class="material-symbols-outlined" style="font-size:18px;">play_arrow</span>
                                     </a>
                                     <?php if (!empty($enr['certificate_code'])): ?>
-                                        <a href="<?= BASE_URL ?>/student/certificate/<?= rawurlencode((string)$enr['certificate_code']) ?>" target="_blank" class="lms-btn-outline w-100">
+                                        <a href="<?= BASE_URL ?>/student/certificate/<?= rawurlencode((string)$enr['certificate_code']) ?>" target="_blank" rel="noopener noreferrer" class="lms-btn-outline w-100">
                                             <span class="material-symbols-outlined" style="font-size:17px;">workspace_premium</span>
                                             <span>View Certificate</span>
                                         </a>
                                     <?php endif; ?>
                                 <?php elseif ($status === 'pending'): ?>
                                     <form method="POST" action="<?= BASE_URL ?>/student/enroll" class="m-0">
-                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token) ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string)$csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
                                         <input type="hidden" name="course_id" value="<?= (int)$enr['course_id'] ?>">
                                         <button type="submit" class="lms-btn-dark w-100">Complete Payment</button>
                                     </form>
@@ -148,7 +151,7 @@
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <div class="bg-white border rounded-4 p-5 text-center" style="border-style:dashed !important;">
+                <div class="lms-empty-state-card">
                     <span class="material-symbols-outlined" style="font-size:46px; color:#f48221;">school</span>
                     <h4 class="mt-2" style="font-family:'Poppins',sans-serif; font-weight:700;">No Enrolled Courses Yet</h4>
                     <p class="text-muted mb-3">Explore our structured programmes in Cybersecurity, Data Analysis, and Web Development.</p>
@@ -158,14 +161,14 @@
         </div>
 
         <!-- Recent Assessment Results -->
-        <div class="bg-white border rounded-4 p-4" style="border-color:#e2e8f0 !important;">
+        <div class="lms-dashboard-card">
             <h3 class="lms-section-heading mb-3">
                 <span class="material-symbols-outlined">quiz</span>
                 <span>Recent Assessment Results</span>
             </h3>
             <?php if (!empty($attempts)): ?>
-                <div class="lesson-table-wrap m-0">
-                    <table class="lesson-block-table">
+                <div class="lesson-table-wrap lms-responsive-stack-wrap m-0">
+                    <table class="lesson-block-table lms-responsive-stack-table">
                         <thead>
                             <tr>
                                 <th>Assessment</th>
@@ -179,22 +182,22 @@
                         <tbody>
                             <?php foreach ($attempts as $att): ?>
                                 <tr>
-                                    <td>
-                                        <a href="<?= BASE_URL ?>/student/assessment/<?= (int)$att['assessment_id'] ?>" class="fw-semibold text-dark text-decoration-none">
-                                            <?= htmlspecialchars((string)$att['assessment_title']) ?>
+                                    <td data-label="Assessment">
+                                        <a href="<?= BASE_URL ?>/student/assessment/<?= (int)$att['assessment_id'] ?>" class="lms-assessment-link">
+                                            <?= htmlspecialchars((string)$att['assessment_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
                                         </a>
                                     </td>
-                                    <td><?= htmlspecialchars((string)$att['course_title']) ?></td>
-                                    <td>#<?= (int)$att['attempt_number'] ?></td>
-                                    <td><strong><?= htmlspecialchars((string)$att['score_percent']) ?>%</strong> (<?= (int)$att['score_points'] ?>/<?= (int)$att['max_points'] ?>)</td>
-                                    <td>
+                                    <td data-label="Course"><?= htmlspecialchars((string)$att['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
+                                    <td data-label="Attempt">#<?= (int)$att['attempt_number'] ?></td>
+                                    <td data-label="Score"><strong><?= htmlspecialchars((string)$att['score_percent'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>%</strong> (<?= (int)$att['score_points'] ?>/<?= (int)$att['max_points'] ?>)</td>
+                                    <td data-label="Status">
                                         <?php if (!empty($att['passed'])): ?>
-                                            <span class="badge bg-success">Passed</span>
+                                            <span class="lms-badge is-passed">Passed</span>
                                         <?php else: ?>
-                                            <span class="badge bg-danger">Retry Recommended</span>
+                                            <span class="lms-badge is-retry">Retry Recommended</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-muted"><?= date('M j, Y H:i', strtotime((string)$att['submitted_at'])) ?></td>
+                                    <td data-label="Date" class="text-muted"><?= date('M j, Y H:i', strtotime((string)$att['submitted_at'])) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
